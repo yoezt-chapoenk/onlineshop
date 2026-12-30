@@ -401,7 +401,7 @@ export default function ProductDetailClient({ product }: Props) {
               Shopee
             </a>
             <a
-              href="https://www.tiktok.com/@juragangrosir"
+              href="https://vt.tiktok.com/ZS9mP5Bjr8nTs-ruBVv/"
               target="_blank"
               rel="noopener noreferrer"
               style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "12px", border: "1px solid var(--border)", color: "var(--text-muted)", textDecoration: "none", fontSize: 13, transition: "all 0.2s" }}
