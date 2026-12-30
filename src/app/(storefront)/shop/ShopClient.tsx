@@ -59,8 +59,8 @@ export default function ShopClient({
   return (
     <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
       <PageHeader
-        eyebrow="Shop"
-        title="All Eyewear"
+        eyebrow="Ecer dan Grosir"
+        title="Semua Kacamata"
         description="Telusuri seluruh katalog kacamata kami. Gunakan filter untuk menemukan frame favorit Anda."
         breadcrumbs={[{ label: "Belanja" }]}
       />

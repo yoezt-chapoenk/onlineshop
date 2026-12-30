@@ -6,7 +6,7 @@
 export const t = {
   // Brand / general
   brand: "Juragan Grosir",
-  tagline: "Kacamata Premium dan Grosir",
+  tagline: "Grosir Kacamata Murah, Bisa Ecer",
 
   // Header
   nav: {

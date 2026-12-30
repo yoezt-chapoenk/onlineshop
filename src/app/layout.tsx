@@ -26,15 +26,15 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   metadataBase: new URL(CANONICAL_URL),
   title: {
-    default: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    default: `${SITE_TAGLINE} — ${SITE_NAME}`,
     template: `%s — ${SITE_NAME}`,
   },
   description:
-    "Juragan Grosir adalah toko kacamata premium dan grosir di Indonesia. Belanja kacamata fashion, kacamata hitam, dan blue-light dengan harga retail dan reseller.",
+    "Grosir kacamata hitam, anti radiasi, dan photochromic untuk pria, wanita, dan anak. Bisa beli satuan, harga turun otomatis mulai 6 pcs per warna.",
   openGraph: {
-    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    title: `${SITE_TAGLINE} — ${SITE_NAME}`,
     description:
-      "Kacamata premium dan grosir di Indonesia. Harga retail dan reseller, pengiriman cepat, layanan pelanggan responsif.",
+      "Kacamata hitam, anti radiasi, dan photochromic. Bisa beli satuan, makin banyak makin murah.",
     type: "website",
     siteName: SITE_NAME,
     locale: "id_ID",

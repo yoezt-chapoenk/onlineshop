@@ -1,5 +1,5 @@
 export const SITE_NAME = "Juragan Grosir";
-export const SITE_TAGLINE = "Kacamata Premium dan Grosir";
+export const SITE_TAGLINE = "Grosir Kacamata Murah, Bisa Ecer";
 // Read from NEXT_PUBLIC_SITE_URL so production sitemap, robots.txt,
 // metadataBase OG-image URLs, and WhatsApp product share links all
 // point to the real domain. Falls back to the example placeholder

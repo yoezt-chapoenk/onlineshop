@@ -388,7 +388,7 @@ export default function ProductDetailClient({ product }: Props) {
 
           <div style={{ display: "flex", gap: 12, marginTop: 24 }}>
             <a
-              href="https://shopee.co.id/juragangrosir"
+              href="https://s.shopee.co.id/7Kzjj28ttD"
               target="_blank"
               rel="noopener noreferrer"
               style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "12px", border: "1px solid var(--border)", color: "var(--text-muted)", textDecoration: "none", fontSize: 13, transition: "all 0.2s" }}

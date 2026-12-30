@@ -12,21 +12,21 @@ const COLLECTIONS: Partial<Record<CategorySlug, CollectionPresentation>> = {
   sunglasses: {
     name: "Kacamata Hitam",
     description:
-      "Kacamata gaya untuk dewasa dan anak: kotak, bulat, cat eye, sampai tanpa bingkai.",
+      "Kacamata hitam (sunglasses) untuk wanita, pria, dan anak: model cat eye, kotak, bulat, oval, sampai frameless. Harga ecer dan grosir.",
     image: "/images/koleksi-kacamata-hitam.webp",
     imageAlt: "Kacamata hitam kotak di atas batu dengan bayangan daun palem",
   },
   "blue-light": {
     name: "Kacamata Anti Radiasi",
     description:
-      "Lensa anti radiasi (blue light) untuk pemakaian di depan layar, dengan frame bulat, kotak, dan cat eye.",
+      "Kacamata anti radiasi (blue light) untuk pemakaian di depan laptop dan HP, dengan frame bulat, kotak, dan cat eye. Harga ecer dan grosir.",
     image: "/images/koleksi-anti-radiasi.webp",
     imageAlt: "Kacamata anti radiasi cat eye di meja kerja dekat laptop",
   },
   eyeglasses: {
     name: "Kacamata Photochromic",
     description:
-      "Lensa bening yang menggelap saat terkena sinar matahari, untuk di dalam dan di luar ruangan.",
+      "Kacamata photochromic (photocromic) dengan lensa bening yang menggelap saat terkena sinar matahari. Ada model kotak, cat eye, oval, dan browline.",
     image: "/images/koleksi-photochromic.webp",
     imageAlt: "Kacamata photochromic dengan satu lensa bening dan satu lensa gelap",
   },
