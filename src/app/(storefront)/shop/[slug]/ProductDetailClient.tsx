@@ -84,6 +84,8 @@ export default function ProductDetailClient({ product }: Props) {
     setActiveImage(imageForSelection);
   }, [imageForSelection]);
 
+  const [wideImage, setWideImage] = useState<string | null>(null);
+
   const allSelected = axes.every((a) => Boolean(selected[a]));
   const activeStock = hasVariants
     ? matchedVariant?.stock ?? 0
@@ -165,7 +167,13 @@ export default function ProductDetailClient({ product }: Props) {
                 alt={product.name}
                 fill
                 sizes="(min-width: 1024px) 45vw, 100vw"
-                style={{ objectFit: "contain", padding: "8%" }}
+                style={{ objectFit: activeImage === wideImage ? "contain" : "cover" }}
+                // Foto yang jauh lebih lebar dari bingkainya ditampilkan utuh
+                // supaya kacamatanya tidak terpotong.
+                onLoad={(e) => {
+                  const { naturalWidth, naturalHeight } = e.currentTarget;
+                  if (naturalWidth > naturalHeight * 1.5) setWideImage(activeImage);
+                }}
                 priority
               />
             ) : (

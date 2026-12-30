@@ -29,32 +29,23 @@ export default function ProductCard({ product, className }: Props) {
         style={{ textDecoration: "none", display: "block" }}
       >
         <div className="product-card-media">
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              height: 120,
-            }}
-          >
-            {product.imageUrl ? (
-              <Image
-                src={product.imageUrl}
-                alt={product.name}
-                fill
-                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                unoptimized={!product.imageUrl.startsWith(OPTIMIZED_IMAGE_PREFIX)}
-                style={{ objectFit: "contain", padding: 16 }}
-              />
-            ) : (
-              <GlassesPlaceholder
-                color={FRAME_COLOR[product.frameColor] ?? "var(--frame-dark)"}
-                shape={product.frame}
-                width={220}
-                height={110}
-              />
-            )}
-          </div>
+          {product.imageUrl ? (
+            <Image
+              src={product.imageUrl}
+              alt={product.name}
+              fill
+              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+              unoptimized={!product.imageUrl.startsWith(OPTIMIZED_IMAGE_PREFIX)}
+              style={{ objectFit: "cover" }}
+            />
+          ) : (
+            <GlassesPlaceholder
+              color={FRAME_COLOR[product.frameColor] ?? "var(--frame-dark)"}
+              shape={product.frame}
+              width={220}
+              height={110}
+            />
+          )}
           {tag && (
             <div
               style={{
