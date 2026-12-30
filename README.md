@@ -144,6 +144,8 @@ into the bottom of `supabase/schema.sql`, replacing the previous seed block.
 
 ## Deployment
 
+Alur rilis, rollback, dan langkah pindah branch: [`docs/rilis.md`](docs/rilis.md).
+
 Deploy to **Vercel** with the Supabase + Biteship env vars set. The
 shipping integration uses **Biteship** for live courier rates (JNE, J&T,
 Central Cargo). Future phases (Komerce payment redirects, admin
