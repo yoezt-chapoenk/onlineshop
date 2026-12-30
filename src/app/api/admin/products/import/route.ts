@@ -66,6 +66,33 @@ function splitPipeList(value: string | undefined): string[] {
   return String(value).split("|").map((s) => s.trim());
 }
 
+/**
+ * Quantity prices as `min:price`, separated by `|`: `6:11340|12:10206` means
+ * 6-11 pcs at Rp 11.340 and 12+ pcs at Rp 10.206. Each tier ends where the
+ * next one starts. An unreadable entry becomes NaN so ProductSchema rejects
+ * the row instead of importing a wrong price.
+ */
+function parsePriceTiers(value: string | undefined) {
+  const tiers = splitPipeList(value)
+    .map((entry) => {
+      const match = /^(\d+)\s*:\s*(\d+)$/.exec(entry);
+      return {
+        min: match ? Number(match[1]) : NaN,
+        price: match ? Number(match[2]) : NaN,
+      };
+    })
+    .sort((a, b) => a.min - b.min);
+  return tiers.map(({ min, price }, idx) => {
+    const next = tiers[idx + 1];
+    return {
+      min_qty: min,
+      max_qty: next ? next.min - 1 : null,
+      unit_price: price,
+      label: next ? `${min}-${next.min - 1} pcs` : `${min}+ pcs`,
+    };
+  });
+}
+
 async function rowsFromFile(
   file: File,
 ): Promise<{ rows: RawRow[]; error?: string }> {
@@ -228,7 +255,7 @@ export async function POST(request: Request) {
         ? String(raw.lens_color).trim().toLowerCase()
         : null,
       specs: [],
-      price_tiers: [],
+      price_tiers: parsePriceTiers(raw.price_tiers),
       variants: (() => {
         const vSkus = splitPipeList(raw.variant_skus);
         if (vSkus.length === 0) return [];
@@ -315,6 +342,21 @@ export async function POST(request: Request) {
           sku,
           reason: `Variants import failed: ${varErr.message}`,
         });
+      }
+
+      // Files without the column leave existing quantity prices untouched.
+      if (raw.price_tiers !== undefined) {
+        const { error: tierErr } = await ctx.supabase.rpc(
+          "replace_product_price_tiers",
+          { p_product_id: finalId, p_tiers: parsed.data.price_tiers },
+        );
+        if (tierErr) {
+          failed.push({
+            row: rowNumber,
+            sku,
+            reason: `Price tiers import failed: ${tierErr.message}`,
+          });
+        }
       }
     }
   }

@@ -5,7 +5,7 @@ import { Minus, Plus, ShoppingCart, Star } from "lucide-react";
 import { useMemo, useState, useEffect } from "react";
 import clsx from "clsx";
 import type { Product, ProductVariant } from "@/lib/types";
-import { calculatePrice } from "@/lib/pricing";
+import { calculatePrice, pricesForVariant } from "@/lib/pricing";
 import { formatRupiah } from "@/lib/format";
 import { useCart } from "@/components/cart/CartProvider";
 import { useSession } from "@/components/auth/SessionProvider";
@@ -90,17 +90,11 @@ export default function ProductDetailClient({ product }: Props) {
 
   const effectiveQty = Math.max(1, Math.min(quantity, activeStock || 1));
   const variantUnitPrice = matchedVariant?.priceOverride;
-  const pricing = variantUnitPrice != null
-    ? {
-        unitPrice: variantUnitPrice,
-        subtotal: variantUnitPrice * effectiveQty,
-        appliedType: "retail" as const,
-        tierLabel: null,
-      }
-    : calculatePrice(product, effectiveQty, isReseller);
+  const prices = pricesForVariant(product, variantUnitPrice);
+  const pricing = calculatePrice(prices, effectiveQty, isReseller);
 
   const showSale =
-    !variantUnitPrice &&
+    variantUnitPrice == null &&
     product.promotionalPrice &&
     product.promotionalPrice < product.retailPrice;
 
@@ -379,7 +373,7 @@ export default function ProductDetailClient({ product }: Props) {
           </div>
 
           <div style={{ marginTop: 24, fontSize: 12, color: "var(--text-dim)", lineHeight: 1.6, paddingTop: 24, borderTop: "1px solid var(--border)" }}>
-            Ongkir dihitung saat checkout · Retur 7 hari · Termasuk kotak kacamata
+            Ongkir dihitung saat checkout · Retur 7 hari
           </div>
 
           <div style={{ display: "flex", gap: 12, marginTop: 24 }}>
@@ -429,7 +423,7 @@ export default function ProductDetailClient({ product }: Props) {
               </thead>
               <tbody>
                 {(() => {
-                  const firstTierMin = product.priceTiers[0]?.minQty;
+                  const firstTierMin = prices.priceTiers[0]?.minQty;
                   const retailRange =
                     firstTierMin && firstTierMin > 1
                       ? `1–${firstTierMin - 1} pcs`
@@ -440,12 +434,12 @@ export default function ProductDetailClient({ product }: Props) {
                     <tr style={{ borderTop: "1px solid var(--border)" }}>
                       <td style={{ padding: "12px 16px" }}>{retailRange}</td>
                       <td style={{ padding: "12px 16px", textAlign: "right", color: "var(--gold)", fontWeight: 600 }}>
-                        {formatRupiah(product.retailPrice)}
+                        {formatRupiah(prices.retailPrice)}
                       </td>
                     </tr>
                   );
                 })()}
-                {product.priceTiers.map((t) => (
+                {prices.priceTiers.map((t) => (
                   <tr key={t.minQty} style={{ borderTop: "1px solid var(--border)" }}>
                     <td style={{ padding: "12px 16px" }}>
                       {t.maxQty
@@ -457,11 +451,11 @@ export default function ProductDetailClient({ product }: Props) {
                     </td>
                   </tr>
                 ))}
-                {product.resellerPrice && (
+                {prices.resellerPrice && (
                   <tr style={{ borderTop: "1px solid var(--border)", background: "rgba(201,169,110,0.05)" }}>
                     <td style={{ padding: "12px 16px" }}>Harga reseller</td>
                     <td style={{ padding: "12px 16px", textAlign: "right", color: "var(--gold)", fontWeight: 600 }}>
-                      {formatRupiah(product.resellerPrice)}
+                      {formatRupiah(prices.resellerPrice)}
                     </td>
                   </tr>
                 )}

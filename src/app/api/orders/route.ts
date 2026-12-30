@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { getCurrentUser } from "@/lib/supabase/server";
-import { calculatePrice } from "@/lib/pricing";
+import { calculatePrice, pricesForVariant } from "@/lib/pricing";
 import { products as seedProducts } from "@/lib/products";
 import { getCourierRates, ENABLED_COURIERS } from "@/lib/biteship";
 import type { Product } from "@/lib/types";
@@ -365,8 +365,8 @@ export async function POST(request: Request) {
   }
 
   // Recompute pricing server-side so the cart cannot inject prices.
-  // Variant `priceOverride` (when set) wins over tier/promo/reseller
-  // pricing — it's an explicit per-variant override.
+  // Variant `priceOverride` (when set) replaces the retail price; see
+  // `pricesForVariant` for how quantity tiers apply to it.
   let subtotal = 0;
   let itemCount = 0;
   let weightGram = 0;
@@ -375,27 +375,11 @@ export async function POST(request: Request) {
     const variant = line.variantId
       ? product.variants.find((v) => v.id === line.variantId)
       : undefined;
-    // Use `!= null` (not truthy) so a legitimate priceOverride of 0
-    // is honoured. The cart already uses `?? product.retailPrice` for
-    // its display, so without this fix the cart would show 0 while
-    // the server charges full price.
-    const pricing = variant?.priceOverride != null
-      ? {
-          unitPrice: variant.priceOverride,
-          subtotal: variant.priceOverride * line.quantity,
-          appliedType: "retail" as const,
-          tierLabel: null,
-        }
-      : calculatePrice(
-          {
-            retailPrice: product.retailPrice,
-            promotionalPrice: product.promotionalPrice,
-            resellerPrice: product.resellerPrice,
-            priceTiers: product.priceTiers,
-          },
-          line.quantity,
-          isReseller,
-        );
+    const pricing = calculatePrice(
+      pricesForVariant(product, variant?.priceOverride),
+      line.quantity,
+      isReseller,
+    );
     subtotal += pricing.subtotal;
     itemCount += line.quantity;
     weightGram += product.weightGram * line.quantity;

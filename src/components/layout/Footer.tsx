@@ -35,7 +35,7 @@ export default function Footer() {
               maxWidth: 280,
             }}
           >
-            Handcrafted fashion eyewear. Made in Italy & Japan. Designed for those who see everything.
+            Kacamata fashion, anti radiasi, dan photochromic dengan harga ecer dan grosir.
           </p>
         </div>
         {[
