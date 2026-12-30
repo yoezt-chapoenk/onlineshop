@@ -30,8 +30,8 @@ export default function AboutPage() {
             },
             {
               icon: Award,
-              title: "Material premium",
-              desc: "Asetat Italia, beta-titanium, dan TR-90 — dari supplier terpercaya.",
+              title: "Pilihan lengkap",
+              desc: "Kacamata hitam, anti radiasi, dan photochromic untuk pria, wanita, dan anak.",
             },
             {
               icon: Globe2,
