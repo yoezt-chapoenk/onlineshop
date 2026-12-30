@@ -308,11 +308,9 @@ export default function ProductDetailClient({ product }: Props) {
               })}
               
               <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 8 }}>
-                {allSelected && matchedVariant ? (
-                  `Stok ${matchedVariant.stock} pcs`
-                ) : (
-                  "Pilih semua opsi untuk melanjutkan."
-                )}
+                {!allSelected || !matchedVariant
+                  ? "Pilih semua opsi untuk melanjutkan."
+                  : matchedVariant.stock <= 0 && "Pilihan ini sedang habis."}
               </div>
             </div>
           )}
@@ -491,10 +489,6 @@ export default function ProductDetailClient({ product }: Props) {
           <div>
             <dt style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 4 }}>Berat</dt>
             <dd style={{ color: "var(--text)", fontWeight: 500 }}>{product.weightGram} g</dd>
-          </div>
-          <div>
-            <dt style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 4 }}>Stok Tersedia</dt>
-            <dd style={{ color: "var(--text)", fontWeight: 500 }}>{product.stock} pcs</dd>
           </div>
           </div>
         </div>

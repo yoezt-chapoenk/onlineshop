@@ -171,7 +171,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           frameColor: product.frameColor,
           lensColor: product.lensColor,
           category: product.category,
-          imageUrl: product.imageUrl ?? product.imageUrls?.[0],
+          imageUrl:
+            variant?.imageUrl ?? product.imageUrl ?? product.imageUrls?.[0],
         };
         return [...current, newItem];
       });

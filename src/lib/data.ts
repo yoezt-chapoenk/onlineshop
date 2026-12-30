@@ -1,3 +1,4 @@
+import { withCollectionText } from "@/lib/collections";
 import {
   products as seedProducts,
   categories as seedCategories,
@@ -319,6 +320,18 @@ export async function getRelatedProducts(
   return all.filter((p) => p.id !== product.id).slice(0, limit);
 }
 
+/** Current slug for a SKU, used to forward addresses that changed. */
+export async function getProductSlugBySku(sku: string): Promise<string | null> {
+  const supabase = getPublicClient();
+  if (!supabase) return null;
+  const { data } = await supabase
+    .from("products")
+    .select("slug")
+    .eq("sku", sku)
+    .maybeSingle<{ slug: string }>();
+  return data?.slug ?? null;
+}
+
 export async function getCategories(): Promise<Category[]> {
   const supabase = getPublicClient();
   if (!supabase) return seedCategories;
@@ -337,12 +350,16 @@ export async function getCategories(): Promise<Category[]> {
     countMap.set(row.category_slug, (countMap.get(row.category_slug) ?? 0) + 1);
   }
 
-  return (data as CategoryRow[]).map((c) => ({
-    slug: c.slug,
-    name: c.name,
-    description: c.description,
-    productCount: countMap.get(c.slug) ?? 0,
-  }));
+  const categories = (data as CategoryRow[]).map((c) =>
+    withCollectionText({
+      slug: c.slug,
+      name: c.name,
+      description: c.description,
+      productCount: countMap.get(c.slug) ?? 0,
+    }),
+  );
+  // Hide collections without products. A failed count must not hide them all.
+  return counts ? categories.filter((c) => c.productCount > 0) : categories;
 }
 
 export async function getAllProductSlugs(): Promise<string[]> {

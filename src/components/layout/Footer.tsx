@@ -42,10 +42,9 @@ export default function Footer() {
           {
             title: "Shop",
             links: [
-              { label: "Kacamata Optik", href: "/collections/eyeglasses" },
               { label: "Kacamata Hitam", href: "/collections/sunglasses" },
-              { label: "Kacamata Blue Light", href: "/collections/blue-light" },
-              { label: "Aksesoris", href: "/collections/accessories" },
+              { label: "Kacamata Anti Radiasi", href: "/collections/blue-light" },
+              { label: "Kacamata Photochromic", href: "/collections/eyeglasses" },
               { label: "Semua Produk", href: "/shop" },
             ],
           },

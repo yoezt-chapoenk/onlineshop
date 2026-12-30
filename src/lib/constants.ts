@@ -32,3 +32,6 @@ export function whatsappLink(message: string) {
   const text = encodeURIComponent(message);
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
 }
+
+/** Photos from this host go through the Next.js image optimizer. */
+export const OPTIMIZED_IMAGE_PREFIX = "https://img.juragangrosir.com/";

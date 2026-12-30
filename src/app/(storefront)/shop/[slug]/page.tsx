@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight, Home } from "lucide-react";
 import {
   getAllProductSlugs,
   getProductBySlug,
+  getProductSlugBySku,
   getRelatedProductSummaries,
 } from "@/lib/data";
 import ProductDetailClient from "./ProductDetailClient";
@@ -43,7 +44,15 @@ export async function generateMetadata({
 export default async function ProductPage({ params }: PageProps) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  if (!product) notFound();
+  if (!product) {
+    // Slugs used to end with the product code (…-e75); forward those links.
+    const code = slug.split("-").at(-1) ?? "";
+    const currentSlug = await getProductSlugBySku(`JG-${code.toUpperCase()}`);
+    if (currentSlug && currentSlug !== slug) {
+      permanentRedirect(`/shop/${currentSlug}`);
+    }
+    notFound();
+  }
 
   const related = await getRelatedProductSummaries(product, 4);
 

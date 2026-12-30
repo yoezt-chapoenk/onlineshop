@@ -332,7 +332,6 @@ body {
 .collection-tile {
   position: relative;
   background: var(--surface);
-  padding: 56px 40px;
   text-decoration: none;
   display: block;
   overflow: hidden;
@@ -340,7 +339,8 @@ body {
   transition: background-color 0.3s;
 }
 .collection-tile:hover { background: var(--surface2); }
-.collection-tile__art { margin-bottom: 32px; }
+.collection-tile__art { position: relative; aspect-ratio: 4 / 3; }
+.collection-tile__body { padding: 28px 28px 36px; }
 .collection-tile__count {
   font-size: 10px;
   letter-spacing: 0.22em;
@@ -355,30 +355,7 @@ body {
   color: var(--text);
   margin-bottom: 4px;
 }
-.collection-tile__subtitle { font-size: 13px; color: var(--text-muted); }
-.collection-tile__arrow {
-  position: absolute;
-  bottom: 24px;
-  right: 24px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid var(--gold-dim);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--gold);
-  font-size: 16px;
-}
-.collection-tile__rule {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(to right, var(--gold), transparent);
-  opacity: 0.4;
-}
+.collection-tile__subtitle { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
 
 /* Hero — pure CSS, no client JS. Animations use opacity/transform only
    (compositor-cheap). Decorative rings dropped the 120px box-shadow + the
@@ -396,40 +373,25 @@ body {
   inset: 0;
   background: radial-gradient(ellipse 70% 70% at 70% 50%, var(--hero-bg-start) 0%, var(--hero-bg-end) 60%);
 }
-.hero__ring {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  border-radius: 50%;
-}
-.hero__ring--lg {
-  right: 8%;
-  width: 42vw;
-  height: 42vw;
-  max-width: 600px;
-  max-height: 600px;
-  border: 1px solid rgba(201, 169, 110, 0.08);
-}
-.hero__ring--sm {
-  right: 12%;
-  width: 28vw;
-  height: 28vw;
-  max-width: 400px;
-  max-height: 400px;
-  border: 1px solid rgba(201, 169, 110, 0.12);
-}
 .hero__product {
   position: absolute;
-  right: 10%;
+  right: 8%;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 48px 56px;
+  gap: 16px;
+  width: min(36vw, 520px);
   opacity: 0;
   animation: heroFloatUp 1.2s ease 0.4s forwards;
+}
+.hero__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 200px);
+  object-fit: cover;
 }
 .hero__product-caption {
   font-size: 11px;
@@ -555,12 +517,11 @@ body {
     right: auto;
     top: auto;
     transform: none;
+    width: auto;
     padding: 0 8% 32px;
     animation-name: fadeUp;
   }
-  .hero__ring { top: 30%; right: 50%; transform: translate(50%, -50%); }
-  .hero__ring--lg { width: 300px; height: 300px; }
-  .hero__ring--sm { width: 210px; height: 210px; }
+  .hero__photo { aspect-ratio: 4 / 3; max-height: 50svh; object-position: center 65%; }
   .hero__ctas { flex-wrap: wrap; }
   .hero__cta { flex: 1 1 auto; white-space: nowrap; }
   .hero__scroll { display: none; }

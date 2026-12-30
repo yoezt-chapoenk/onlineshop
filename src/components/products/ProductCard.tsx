@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ProductSummary } from "@/lib/types";
+import { OPTIMIZED_IMAGE_PREFIX } from "@/lib/constants";
 import { formatRupiah } from "@/lib/format";
 import { GlassesPlaceholder } from "@/components/ui/GlassesPlaceholder";
 import { FRAME_COLOR } from "@/lib/frame-colors";
@@ -13,7 +14,6 @@ interface Props {
 
 // next/image menolak domain di luar next.config, dan satu foto seperti itu
 // akan menggagalkan seluruh katalog. Foto dari domain lain dimuat apa adanya.
-const OPTIMIZED_IMAGE_PREFIX = "https://img.juragangrosir.com/";
 
 export default function ProductCard({ product, className }: Props) {
   const tag = product.isNewArrival

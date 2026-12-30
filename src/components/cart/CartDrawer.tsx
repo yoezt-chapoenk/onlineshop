@@ -1,8 +1,10 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { useCart } from "./CartProvider";
 import { GlassesPlaceholder } from "@/components/ui/GlassesPlaceholder";
+import { OPTIMIZED_IMAGE_PREFIX } from "@/lib/constants";
 import { formatRupiah } from "@/lib/format";
 import { FRAME_COLOR } from "@/lib/frame-colors";
 import { calculateCartTotals } from "@/lib/pricing";
@@ -96,20 +98,31 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                   alignItems: "flex-start",
                 }}
               >
-                <div style={{ background: "var(--bg2)", padding: "16px 8px", width: 96, flexShrink: 0 }}>
-                  <GlassesPlaceholder
-                    color={FRAME_COLOR[item.frameColor] ?? "var(--frame-dark)"}
-                    shape={item.frame}
-                    width={180}
-                    height={90}
-                  />
+                <div style={{ position: "relative", background: "var(--bg2)", width: 96, height: 96, flexShrink: 0, display: "flex", alignItems: "center", overflow: "hidden" }}>
+                  {item.imageUrl ? (
+                    <Image
+                      src={item.imageUrl}
+                      alt={item.name}
+                      fill
+                      sizes="96px"
+                      unoptimized={!item.imageUrl.startsWith(OPTIMIZED_IMAGE_PREFIX)}
+                      style={{ objectFit: "cover" }}
+                    />
+                  ) : (
+                    <GlassesPlaceholder
+                      color={FRAME_COLOR[item.frameColor] ?? "var(--frame-dark)"}
+                      shape={item.frame}
+                      width={96}
+                      height={48}
+                    />
+                  )}
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontFamily: "var(--font-display)", fontSize: 16, marginBottom: 2 }}>
                     {item.name}
                   </div>
                   <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 10 }}>
-                    {item.category}
+                    {item.variantLabel}
                   </div>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
