@@ -9,10 +9,14 @@ export interface PriceCalculation {
   subtotal: number;
 }
 
+/** Pieces per product and colour needed before the reseller price applies. */
+export const RESELLER_MIN_QTY = 6;
+
 /**
  * Implements the pricing rules from PRD §7.4:
  *
- *   IF user_role = reseller AND reseller_price exists -> reseller_price
+ *   IF user_role = reseller AND reseller_price exists
+ *      AND quantity >= RESELLER_MIN_QTY               -> reseller_price
  *   ELSE IF quantity >= wholesale_tier.min_qty       -> matching wholesale tier
  *   ELSE IF promotional_price exists                 -> promotional_price
  *   ELSE                                              -> retail_price
@@ -27,7 +31,7 @@ export function calculatePrice(
 ): PriceCalculation {
   const qty = Math.max(1, Math.floor(quantity));
 
-  if (isReseller && product.resellerPrice) {
+  if (isReseller && product.resellerPrice && qty >= RESELLER_MIN_QTY) {
     return {
       unitPrice: product.resellerPrice,
       appliedType: "reseller",
@@ -81,8 +85,8 @@ type PricedProduct = Pick<
 
 /**
  * Prices for one variant. A variant with its own price (`priceOverride`)
- * replaces the retail price and drops promo/reseller prices, but keeps the
- * product's quantity discounts at the same percentage: with retail 10.000,
+ * replaces the retail price and drops the promo price, but keeps the product's
+ * quantity and reseller discounts at the same percentage: with retail 10.000,
  * tier 9.000 and override 8.000, the variant's tier price is 7.200.
  *
  * Used by the product page, the cart and the orders API, so the price shown
@@ -97,16 +101,16 @@ export function pricesForVariant(
   if (priceOverride == null) {
     return { retailPrice, promotionalPrice, resellerPrice, priceTiers };
   }
+  const scale = (price: number) =>
+    Math.round((priceOverride * price) / retailPrice);
   return {
     retailPrice: priceOverride,
     promotionalPrice: undefined,
-    resellerPrice: undefined,
+    resellerPrice:
+      retailPrice > 0 && resellerPrice ? scale(resellerPrice) : undefined,
     priceTiers:
       retailPrice > 0
-        ? priceTiers.map((tier) => ({
-            ...tier,
-            unitPrice: Math.round((priceOverride * tier.unitPrice) / retailPrice),
-          }))
+        ? priceTiers.map((tier) => ({ ...tier, unitPrice: scale(tier.unitPrice) }))
         : [],
   };
 }

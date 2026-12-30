@@ -82,7 +82,7 @@ export default function WholesalePage() {
                 {
                   step: "03",
                   title: "Disetujui & mulai memesan",
-                  desc: "Harga reseller otomatis berlaku di setiap pesanan dari akun Anda.",
+                  desc: "Harga reseller otomatis berlaku mulai 6 pcs per produk dan warna dari akun Anda.",
                 },
               ].map((s) => (
                 <li key={s.step} style={{ display: "flex", gap: 16 }}>

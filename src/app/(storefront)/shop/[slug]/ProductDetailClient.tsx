@@ -5,7 +5,11 @@ import { Minus, Plus, ShoppingCart, Star } from "lucide-react";
 import { useMemo, useState, useEffect } from "react";
 import clsx from "clsx";
 import type { Product, ProductVariant } from "@/lib/types";
-import { calculatePrice, pricesForVariant } from "@/lib/pricing";
+import {
+  calculatePrice,
+  pricesForVariant,
+  RESELLER_MIN_QTY,
+} from "@/lib/pricing";
 import { formatRupiah } from "@/lib/format";
 import { useCart } from "@/components/cart/CartProvider";
 import { useSession } from "@/components/auth/SessionProvider";
@@ -453,7 +457,7 @@ export default function ProductDetailClient({ product }: Props) {
                 ))}
                 {prices.resellerPrice && (
                   <tr style={{ borderTop: "1px solid var(--border)", background: "rgba(201,169,110,0.05)" }}>
-                    <td style={{ padding: "12px 16px" }}>Harga reseller</td>
+                    <td style={{ padding: "12px 16px" }}>Harga reseller ({RESELLER_MIN_QTY}+ pcs)</td>
                     <td style={{ padding: "12px 16px", textAlign: "right", color: "var(--gold)", fontWeight: 600 }}>
                       {formatRupiah(prices.resellerPrice)}
                     </td>
