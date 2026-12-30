@@ -1,4 +1,4 @@
-import { getAdminClient } from "@/lib/supabase/admin";
+import { getVerifiedAdminClient } from "@/lib/admin/api";
 import { revalidatePath } from "next/cache";
 import { Trash2 } from "lucide-react";
 import { formatDateTime } from "@/lib/admin/format";
@@ -9,7 +9,7 @@ async function createApiKey(formData: FormData) {
   "use server";
   const name = formData.get("name") as string;
   if (!name) return;
-  const supabase = getAdminClient();
+  const supabase = await getVerifiedAdminClient();
   if (!supabase) return;
   const keyStr = "jg_live_" + Array.from(crypto.getRandomValues(new Uint8Array(16)))
     .map((b) => b.toString(16).padStart(2, "0"))
@@ -22,7 +22,7 @@ async function deleteApiKey(formData: FormData) {
   "use server";
   const id = formData.get("id") as string;
   if (!id) return;
-  const supabase = getAdminClient();
+  const supabase = await getVerifiedAdminClient();
   if (!supabase) return;
   await supabase.from("api_keys").delete().eq("id", id);
   revalidatePath("/admin/api-keys");
@@ -35,7 +35,7 @@ const TH = ({ children, right }: { children: React.ReactNode; right?: boolean })
 );
 
 export default async function ApiKeysPage() {
-  const supabase = getAdminClient();
+  const supabase = await getVerifiedAdminClient();
   if (!supabase) return <div style={{ padding: 32, color: "var(--text-muted)" }}>No DB config.</div>;
 
   const { data: keys } = await supabase.from("api_keys").select("*").order("created_at", { ascending: false });

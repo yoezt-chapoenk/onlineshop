@@ -1,4 +1,4 @@
-import { getAdminClient } from "@/lib/supabase/admin";
+import { getVerifiedAdminClient } from "@/lib/admin/api";
 import { formatDateTime } from "@/lib/admin/format";
 import Pagination from "@/components/admin/Pagination";
 import ReviewsClient, { type ReviewRow } from "./ReviewsClient";
@@ -23,7 +23,7 @@ export default async function AdminReviewsPage({
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
 
-  const supabase = getAdminClient();
+  const supabase = await getVerifiedAdminClient();
   let rows: ReviewRow[] = [];
   let total = 0;
   let configured = false;

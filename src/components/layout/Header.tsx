@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Menu, X } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
 import { useTheme } from "@/components/layout/ThemeProvider";
 import { useSession } from "@/components/auth/SessionProvider";
@@ -19,6 +20,7 @@ export default function Header() {
   const { isLightMode, toggleLightMode } = useTheme();
   const { user } = useSession();
   const [cartOpen, setCartOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     // rAF-throttled scroll handler — the previous implementation called
@@ -45,12 +47,22 @@ export default function Header() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setMenuOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
+  const closeMenu = () => setMenuOpen(false);
   const displayName = user?.fullName ?? user?.email ?? "Account";
 
   return (
     <>
-      <nav className={`site-header ${scrolled ? "site-header--scrolled" : ""}`}>
-        <Link href="/" className="site-header__logo">
+      <nav className={`site-header ${scrolled || menuOpen ? "site-header--scrolled" : ""}`}>
+        <Link href="/" className="site-header__logo" onClick={closeMenu}>
           JURAGAN GROSIR
         </Link>
 
@@ -64,11 +76,11 @@ export default function Header() {
 
         <div className="site-header__actions">
           {user ? (
-            <Link href="/account" className="site-header__link">
+            <Link href="/account" className="site-header__link site-header__account">
               {displayName}
             </Link>
           ) : (
-            <Link href="/login" className="site-header__link">
+            <Link href="/login" className="site-header__link site-header__account">
               Login
             </Link>
           )}
@@ -84,7 +96,10 @@ export default function Header() {
 
           <button
             type="button"
-            onClick={() => setCartOpen(true)}
+            onClick={() => {
+              closeMenu();
+              setCartOpen(true);
+            }}
             className="site-header__bag"
           >
             <span className="site-header__link">Bag</span>
@@ -92,7 +107,31 @@ export default function Header() {
               <span className="site-header__bag-badge">{itemCount}</span>
             )}
           </button>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
+            aria-expanded={menuOpen}
+            aria-controls="site-mobile-menu"
+            className="site-header__menu-button"
+          >
+            {menuOpen ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
+          </button>
         </div>
+
+        {menuOpen && (
+          <div id="site-mobile-menu" className="site-header__mobile-menu">
+            {LINKS.map((l) => (
+              <Link key={l.href} href={l.href} className="site-header__link" onClick={closeMenu}>
+                {l.label}
+              </Link>
+            ))}
+            <Link href={user ? "/account" : "/login"} className="site-header__link" onClick={closeMenu}>
+              {user ? displayName : "Login"}
+            </Link>
+          </div>
+        )}
       </nav>
 
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />

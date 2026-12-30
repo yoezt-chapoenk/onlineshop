@@ -1,5 +1,5 @@
 import { adminClientOrError } from "@/lib/admin/api";
-import { redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import AdminPaymentsClient from "./AdminPaymentsClient";
 
 export const metadata = {
@@ -7,22 +7,22 @@ export const metadata = {
 };
 
 export default async function AdminPaymentsPage() {
-  const ctx = adminClientOrError();
-  if (!ctx.ok) redirect("/admin/login");
+  const ctx = await adminClientOrError();
+  if (!ctx.ok) notFound();
 
   // Fetch pending confirmations
   const { data: pendingConfirmations } = await ctx.supabase
     .from("payment_confirmations")
-    .select("*, orders!inner(customer_name, customer_email, total)")
+    .select("*, orders!inner(id, customer_name, customer_email, total)")
     .eq("status", "pending")
     .order("created_at", { ascending: false });
 
   // Fetch recently processed ones
   const { data: recentHistory } = await ctx.supabase
     .from("payment_confirmations")
-    .select("*, orders!inner(customer_name, customer_email, total)")
+    .select("*, orders!inner(id, customer_name, customer_email, total)")
     .neq("status", "pending")
-    .order("updated_at", { ascending: false })
+    .order("created_at", { ascending: false })
     .limit(20);
 
   return (

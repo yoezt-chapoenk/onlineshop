@@ -4,6 +4,7 @@ import { ArrowRight, Wallet, Share2, Users, Banknote } from "lucide-react";
 export const metadata = {
   title: "Program Affiliate",
   description: "Dapatkan penghasilan tambahan dengan menjadi agen promotor (Affiliate) Juragan Grosir.",
+  alternates: { canonical: "/affiliate" },
 };
 
 export default function AffiliateLandingPage() {
@@ -79,7 +80,7 @@ export default function AffiliateLandingPage() {
         <div style={{ maxWidth: 900, margin: "0 auto" }}>
           <h2 style={{ fontSize: 32, fontWeight: 400, fontFamily: "var(--font-display)", color: "var(--text)", marginBottom: 48, textAlign: "center" }}>Keuntungan Menjadi Affiliate</h2>
           
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 24 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: 24 }}>
             <div style={{ background: "var(--surface)", border: "1px solid var(--border)", padding: 24, display: "flex", alignItems: "flex-start", gap: 16 }}>
               <div style={{ color: "var(--gold)", flexShrink: 0 }}>
                 <Banknote style={{ width: 24, height: 24 }} />

@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Tentang Kami",
   description:
     "Juragan Grosir adalah perusahaan kacamata Indonesia yang membuat frame premium dengan harga adil untuk pelanggan retail dan mitra grosir.",
+  alternates: { canonical: "/about" },
 };
 
 export default function AboutPage() {
@@ -20,7 +21,7 @@ export default function AboutPage() {
       />
 
       <div style={{ padding: "80px 8%" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 24, marginBottom: 80 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: 24, marginBottom: 80 }}>
           {[
             {
               icon: Users,

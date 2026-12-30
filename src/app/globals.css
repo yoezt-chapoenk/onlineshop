@@ -17,7 +17,11 @@
   --gold-dim: #3d6a9e;
   --text: #e8eef8;
   --text-muted: #7a90b0;
-  --text-dim: #3a4d6a;
+  --text-dim: #6f84a4;
+  --frame-black: #7f8da6;
+  --frame-dark: #62718b;
+  --frame-tortoise: #96704f;
+  --frame-silver: #e8ddd0;
   --nav-bg: rgba(8,12,20,0.92);
   --hero-bg-start: #0d1a30;
   --hero-bg-end: #080c14;
@@ -57,7 +61,11 @@
   --gold-dim: #5a8ec4;
   --text: #0a1628;
   --text-muted: #3a5070;
-  --text-dim: #8aabcc;
+  --text-dim: #587493;
+  --frame-black: #1a1a1a;
+  --frame-dark: #3a3a3a;
+  --frame-tortoise: #4a3728;
+  --frame-silver: #a39a8e;
   --nav-bg: rgba(255,255,255,0.95);
   --hero-bg-start: #ddeaf8;
   --hero-bg-end: #f5f8fd;
@@ -232,6 +240,31 @@ body {
 
 /* Product card — hover lift + quick-view overlay, pure CSS so the card can
    stay a Server Component. */
+.whatsapp-float {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s;
+}
+.whatsapp-float:hover { transform: scale(1.05); }
+/* Di ponsel cukup ikon, supaya tidak menutupi harga dan tombol. */
+@media (max-width: 767px) {
+  .whatsapp-float { bottom: 16px; right: 16px; padding: 14px; }
+  .whatsapp-float span { display: none; }
+}
+
 .product-card { cursor: pointer; }
 .product-card-media {
   position: relative;
@@ -277,6 +310,7 @@ body {
   color: var(--text);
 }
 .collections-section__view-all {
+  white-space: nowrap;
   color: var(--gold);
   font-size: 12px;
   letter-spacing: 0.16em;
@@ -289,7 +323,7 @@ body {
 }
 .collections-section__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 2px;
 }
 .collection-tile {
@@ -307,7 +341,7 @@ body {
 .collection-tile__count {
   font-size: 10px;
   letter-spacing: 0.22em;
-  color: var(--gold-dim);
+  color: var(--text-dim);
   text-transform: uppercase;
   margin-bottom: 8px;
 }
@@ -502,6 +536,32 @@ body {
   background: linear-gradient(to bottom, var(--gold-dim), transparent);
   animation: scrollLine 1.6s ease-in-out infinite;
 }
+/* Di bawah 1024px gambar dan teks tidak muat berdampingan, jadi gambar
+   ditaruh di atas teks alih-alih menimpanya. */
+@media (max-width: 1023px) {
+  .hero {
+    height: auto;
+    min-height: 100svh;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    padding: 96px 0 64px;
+  }
+  .hero__product {
+    position: relative;
+    right: auto;
+    top: auto;
+    transform: none;
+    padding: 0 8% 32px;
+    animation-name: fadeUp;
+  }
+  .hero__ring { top: 30%; right: 50%; transform: translate(50%, -50%); }
+  .hero__ring--lg { width: 300px; height: 300px; }
+  .hero__ring--sm { width: 210px; height: 210px; }
+  .hero__ctas { flex-wrap: wrap; }
+  .hero__cta { flex: 1 1 auto; white-space: nowrap; }
+  .hero__scroll { display: none; }
+}
 @keyframes heroFloatUp {
   from { opacity: 0; transform: translateY(-50%) translateY(20px); }
   to   { opacity: 1; transform: translateY(-50%) translateY(0); }
@@ -611,6 +671,53 @@ body {
   justify-content: center;
 }
 
+.site-header__menu-button,
+.site-header__mobile-menu { display: none; }
+
+/* Di bawah 768px tautan pindah ke menu. Tanpa ini Login dan Bag terdorong
+   keluar layar, dan overflow-x: hidden di body membuatnya tidak terjangkau. */
+@media (max-width: 767px) {
+  .site-header,
+  .site-header--scrolled { padding: 10px 20px; }
+  .site-header__logo { font-size: 17px; letter-spacing: 0.12em; white-space: nowrap; }
+  .site-header__links,
+  .site-header__account { display: none; }
+  .site-header__actions { gap: 12px; }
+  .site-header__bag { min-height: 44px; padding: 0 6px; }
+  .site-header__bag-badge { top: 4px; right: -8px; }
+  .site-header__menu-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -11px;
+    background: none;
+    border: none;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .site-header__mobile-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 20px 16px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .site-header__mobile-menu .site-header__link { padding: 14px 0; font-size: 13px; }
+}
+
+@media (max-width: 359px) {
+  .site-header,
+  .site-header--scrolled { padding: 10px 14px; }
+  .site-header__logo { font-size: 14px; letter-spacing: 0.08em; }
+  .site-header__actions { gap: 6px; }
+}
+
 /* Product detail page — image left / details right on desktop, stacked on
    mobile. Uses CSS grid so the visual column drives a true 1:1 aspect ratio
    while the details column can grow with content. */
@@ -635,8 +742,8 @@ body {
   gap: 48px 28px;
 }
 @media (min-width: 640px) {
-  .related-grid { grid-template-columns: repeat(2, 1fr); }
+  .related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) {
-  .related-grid { grid-template-columns: repeat(4, 1fr); }
+  .related-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

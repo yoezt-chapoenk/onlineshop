@@ -116,7 +116,7 @@ async function rowsFromFile(
 }
 
 export async function POST(request: Request) {
-  const ctx = adminClientOrError();
+  const ctx = await adminClientOrError();
   if (!ctx.ok) return ctx.response;
 
   const form = await request.formData().catch(() => null);

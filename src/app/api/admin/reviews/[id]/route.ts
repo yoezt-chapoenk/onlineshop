@@ -14,7 +14,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const ctx = adminClientOrError();
+  const ctx = await adminClientOrError();
   if (!ctx.ok) return ctx.response;
   const body = await request.json().catch(() => null);
   const parsed = Schema.safeParse(body);
@@ -39,7 +39,7 @@ export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const ctx = adminClientOrError();
+  const ctx = await adminClientOrError();
   if (!ctx.ok) return ctx.response;
   const { id } = await params;
   const { data: pre } = await ctx.supabase

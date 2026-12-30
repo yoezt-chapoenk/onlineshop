@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Belanja",
   description:
     "Telusuri seluruh katalog kacamata Juragan Grosir dengan harga retail dan grosir bertingkat.",
+  alternates: { canonical: "/shop" },
 };
 
 export default async function ShopPage() {

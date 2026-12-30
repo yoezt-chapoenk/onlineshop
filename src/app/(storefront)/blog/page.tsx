@@ -5,6 +5,8 @@ import { formatDateTime } from "@/lib/admin/format";
 
 export const revalidate = 3600; // revalidate every hour
 
+export const metadata = { alternates: { canonical: "/blog" } };
+
 export default async function BlogIndexPage() {
   const supabase = await getServerSupabase();
   if (!supabase) return <div style={{ padding: 32, textAlign: "center", color: "var(--text-muted)" }}>Supabase not configured.</div>;

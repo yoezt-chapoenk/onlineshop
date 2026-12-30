@@ -11,7 +11,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const ctx = adminClientOrError();
+  const ctx = await adminClientOrError();
   if (!ctx.ok) return ctx.response;
   const { id } = await params;
   const body = await request.json().catch(() => null);
@@ -76,7 +76,7 @@ export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const ctx = adminClientOrError();
+  const ctx = await adminClientOrError();
   if (!ctx.ok) return ctx.response;
   const { id } = await params;
   // Look up the slug first so we can target the right detail-page cache key

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { adminClientOrError } from "@/lib/admin/api";
+import { adjustBalance } from "@/lib/affiliate";
 import { ORDER_STATUSES } from "@/lib/admin/format";
 
 export const runtime = "nodejs";
@@ -17,7 +18,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const ctx = adminClientOrError();
+  const ctx = await adminClientOrError();
   if (!ctx.ok) return ctx.response;
   const body = await request.json().catch(() => null);
   const parsed = Schema.safeParse(body);
@@ -70,16 +71,7 @@ export async function PATCH(
       .eq("order_id", id)
       .maybeSingle();
     if (comm && comm.status !== "refunded") {
-      const { data: affiliate } = await ctx.supabase
-        .from("users")
-        .select("balance")
-        .eq("id", comm.affiliate_id)
-        .maybeSingle();
-      const newBalance = Math.max(0, (affiliate?.balance ?? 0) - comm.amount);
-      await ctx.supabase
-        .from("users")
-        .update({ balance: newBalance })
-        .eq("id", comm.affiliate_id);
+      await adjustBalance(ctx.supabase, comm.affiliate_id, -comm.amount, { clampToZero: true });
       await ctx.supabase
         .from("commissions")
         .update({ status: "refunded" })
@@ -100,7 +92,7 @@ export async function PATCH(
       // Find affiliate user
       const { data: affiliate } = await ctx.supabase
         .from("users")
-        .select("id, balance")
+        .select("id")
         .eq("affiliate_code", order.affiliate_code)
         .maybeSingle();
 
@@ -128,7 +120,7 @@ export async function PATCH(
         await ctx.supabase.from("orders").update({ commission_amount: commissionAmount }).eq("id", id);
 
         // Increment user balance
-        await ctx.supabase.from("users").update({ balance: affiliate.balance + commissionAmount }).eq("id", affiliate.id);
+        await adjustBalance(ctx.supabase, affiliate.id, commissionAmount);
       }
     }
   }

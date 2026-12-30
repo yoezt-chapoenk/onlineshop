@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import Script from "next/script";
 import { ChevronRight, Home } from "lucide-react";
 import {
   getAllProductSlugs,
@@ -10,6 +9,8 @@ import {
 } from "@/lib/data";
 import ProductDetailClient from "./ProductDetailClient";
 import ProductCard from "@/components/products/ProductCard";
+import JsonLd from "@/components/seo/JsonLd";
+import { CANONICAL_URL } from "@/lib/constants";
 
 export const revalidate = 3600; // revalidate every hour
 
@@ -31,6 +32,7 @@ export async function generateMetadata({
   return {
     title: product.name,
     description: product.shortDescription,
+    alternates: { canonical: `/shop/${product.slug}` },
     openGraph: {
       title: product.name,
       description: product.shortDescription,
@@ -49,7 +51,7 @@ export default async function ProductPage({ params }: PageProps) {
     "@context": "https://schema.org",
     "@type": "Product",
     "name": product.name,
-    "image": product.imageUrls && product.imageUrls.length > 0 ? product.imageUrls : [],
+    ...(product.imageUrls && product.imageUrls.length > 0 && { "image": product.imageUrls }),
     "description": product.shortDescription,
     "sku": product.sku,
     "brand": {
@@ -58,7 +60,7 @@ export default async function ProductPage({ params }: PageProps) {
     },
     "offers": {
       "@type": "Offer",
-      "url": `https://juragangrosir.com/shop/${product.slug}`,
+      "url": `${CANONICAL_URL}/shop/${product.slug}`,
       "priceCurrency": "IDR",
       "price": product.retailPrice,
       "availability": product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
@@ -73,13 +75,26 @@ export default async function ProductPage({ params }: PageProps) {
     })
   };
 
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { name: "Beranda", path: "/" },
+      { name: "Belanja", path: "/shop" },
+      { name: product.categoryLabel, path: `/collections/${product.category}` },
+      { name: product.name, path: `/shop/${product.slug}` },
+    ].map((crumb, i) => ({
+      "@type": "ListItem",
+      "position": i + 1,
+      "name": crumb.name,
+      "item": `${CANONICAL_URL}${crumb.path}`,
+    })),
+  };
+
   return (
     <div style={{ background: "var(--bg)", minHeight: "100vh" }}>
-      <Script
-        id={`product-jsonld-${product.slug}`}
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
+      <JsonLd data={breadcrumbJsonLd} />
       <section style={{ borderBottom: "1px solid var(--border)", padding: "120px 8% 24px" }}>
         <nav aria-label="Breadcrumb">
           <ol style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--text-muted)" }}>
@@ -110,7 +125,7 @@ export default async function ProductPage({ params }: PageProps) {
         </nav>
       </section>
 
-      <div style={{ padding: "0 8% 64px" }}>
+      <div style={{ padding: "40px 8% 64px" }}>
         <ProductDetailClient product={product} />
 
         {related.length > 0 && (

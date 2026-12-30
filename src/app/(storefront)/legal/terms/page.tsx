@@ -3,6 +3,7 @@ import LegalPage from "@/components/legal/LegalPage";
 
 export const metadata: Metadata = {
   title: "Syarat & Ketentuan",
+  alternates: { canonical: "/legal/terms" },
 };
 
 export default function TermsPage() {

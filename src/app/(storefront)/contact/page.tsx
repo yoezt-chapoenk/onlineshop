@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   title: "Kontak",
   description:
     "Hubungi Juragan Grosir — dukungan WhatsApp, email, atau langsung di gudang Jawa Timur kami.",
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {
@@ -25,7 +26,7 @@ export default function ContactPage() {
         breadcrumbs={[{ label: "Kontak" }]}
       />
 
-      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "64px 24px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 48, width: "100%" }}>
+      <div className="grid grid-cols-1 lg:grid-cols-2" style={{ maxWidth: 1200, margin: "0 auto", padding: "64px 24px", gap: 48, width: "100%" }}>
         <div>
           <h2 style={{ fontSize: 24, fontWeight: 400, fontFamily: "var(--font-display)", color: "var(--text)" }}>Hubungi kami</h2>
           <ul style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 16, listStyle: "none", padding: 0 }}>

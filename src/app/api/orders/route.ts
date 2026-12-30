@@ -412,10 +412,12 @@ export async function POST(request: Request) {
   let shippingService: string;
 
   try {
-    const rateItems = lineItems.map(({ product, line }) => ({
+    // Must match the payload ShippingRates.tsx sends, otherwise the rate the
+    // customer picked can be missing or priced differently here.
+    const rateItems = lineItems.map(({ product, variant, line }) => ({
       name: product.name,
-      value: product.retailPrice,
-      weight: product.weightGram * line.quantity,
+      value: variant?.priceOverride ?? product.retailPrice,
+      weight: product.weightGram,
       quantity: line.quantity,
     }));
 

@@ -1,4 +1,4 @@
-import { getAdminClient } from "@/lib/supabase/admin";
+import { getVerifiedAdminClient } from "@/lib/admin/api";
 import ProductsClient from "./ProductsClient";
 import Pagination from "@/components/admin/Pagination";
 
@@ -29,7 +29,7 @@ export default async function AdminProductsPage({
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
 
-  const supabase = getAdminClient();
+  const supabase = await getVerifiedAdminClient();
   const products: Row[] = [];
   let categories: { slug: string; name: string }[] = [];
   let configured = false;

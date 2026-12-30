@@ -1,10 +1,10 @@
-import { getAdminClient } from "@/lib/supabase/admin";
+import { getVerifiedAdminClient } from "@/lib/admin/api";
 import ContactMessagesClient, { type Message } from "./ContactMessagesClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminContactMessagesPage() {
-  const supabase = getAdminClient();
+  const supabase = await getVerifiedAdminClient();
   let configured = false;
   let messages: Message[] = [];
   if (supabase) {

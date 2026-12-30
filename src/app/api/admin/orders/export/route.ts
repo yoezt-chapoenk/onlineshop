@@ -17,7 +17,7 @@ function csvEscape(value: unknown): string {
 }
 
 export async function GET() {
-  const ctx = adminClientOrError();
+  const ctx = await adminClientOrError();
   if (!ctx.ok) return ctx.response;
   const { data, error } = await ctx.supabase
     .from("orders")

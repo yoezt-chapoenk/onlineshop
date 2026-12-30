@@ -23,7 +23,7 @@ const EXT: Record<string, string> = {
 export async function POST(request: Request) {
   // Reuse the admin auth gate so only HTTP-Basic-authed admins can
   // hit this route (uploads cost money once R2 is wired up).
-  const ctx = adminClientOrError();
+  const ctx = await adminClientOrError();
   if (!ctx.ok) return ctx.response;
 
   const r2 = getR2Config();

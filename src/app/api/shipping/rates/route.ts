@@ -5,16 +5,6 @@ import { getCourierRates, ENABLED_COURIERS } from "@/lib/biteship";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/**
- * Fallback per-unit weight used when a cart item's `weight` arrives as 0 or
- * is missing. Eyewear is light (typically 30–90 g) but Biteship's rate
- * endpoint expects a positive weight, so we substitute a conservative
- * default rather than refusing the request. In testing this also lets the
- * shipping picker work even when products haven't had a weight configured
- * via the admin yet.
- */
-const FALLBACK_ITEM_WEIGHT_G = 100;
-
 const RateRequestSchema = z.object({
   destinationPostalCode: z.string().min(3),
   items: z
@@ -22,8 +12,7 @@ const RateRequestSchema = z.object({
       z.object({
         name: z.string().min(1),
         value: z.number().int().nonnegative(),
-        // Allow 0 from the client. We clamp to a sensible minimum before
-        // calling Biteship so a misconfigured weight never breaks checkout.
+        // 0 is allowed: getCourierRates substitutes a fallback weight.
         weight: z.number().int().nonnegative(),
         quantity: z.number().int().positive(),
       }),
@@ -62,15 +51,10 @@ export async function POST(request: Request) {
     );
   }
 
-  const items = parsed.data.items.map((it) => ({
-    ...it,
-    weight: it.weight > 0 ? it.weight : FALLBACK_ITEM_WEIGHT_G,
-  }));
-
   try {
     const rates = await getCourierRates({
       destinationPostalCode: parsed.data.destinationPostalCode,
-      items,
+      items: parsed.data.items,
       couriers: ENABLED_COURIERS,
     });
 

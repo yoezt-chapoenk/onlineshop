@@ -4,11 +4,16 @@ import React from "react";
 import { useCart } from "./CartProvider";
 import { GlassesPlaceholder } from "@/components/ui/GlassesPlaceholder";
 import { formatRupiah } from "@/lib/format";
+import { FRAME_COLOR } from "@/lib/frame-colors";
+import { calculateCartTotals } from "@/lib/pricing";
+import { useSession } from "@/components/auth/SessionProvider";
 import Link from "next/link";
 
 export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { items, updateQuantity, removeItem, isHydrated } = useCart();
-  const subtotal = items.reduce((sum, item) => sum + item.retailPrice * item.quantity, 0);
+  const { isReseller } = useSession();
+  // Aturan harga yang sama dengan checkout, supaya totalnya tidak berbeda.
+  const { subtotal, lineItems } = calculateCartTotals(items, isReseller);
 
   if (!isHydrated) return null;
 
@@ -79,7 +84,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               <div style={{ fontSize: 13, letterSpacing: "0.08em" }}>Your bag is empty</div>
             </div>
           ) : (
-            items.map((item) => (
+            lineItems.map(({ item, pricing }) => (
               <div
                 key={item.lineId}
                 style={{
@@ -91,22 +96,12 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                   alignItems: "flex-start",
                 }}
               >
-                <div style={{ background: "var(--bg2)", padding: "16px 12px", flexShrink: 0 }}>
+                <div style={{ background: "var(--bg2)", padding: "16px 8px", width: 96, flexShrink: 0 }}>
                   <GlassesPlaceholder
-                    color={
-                      item.frameColor === "black"
-                        ? "#1a1a1a"
-                        : item.frameColor === "gold"
-                        ? "#c9a96e"
-                        : item.frameColor === "tortoise"
-                        ? "#4a3728"
-                        : item.frameColor === "silver"
-                        ? "#e8ddd0"
-                        : "#3a3a3a"
-                    }
+                    color={FRAME_COLOR[item.frameColor] ?? "var(--frame-dark)"}
                     shape={item.frame}
-                    width={100}
-                    height={50}
+                    width={180}
+                    height={90}
                   />
                 </div>
                 <div style={{ flex: 1 }}>
@@ -116,7 +111,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                   <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 10 }}>
                     {item.category}
                   </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                       <button
                         onClick={() => updateQuantity(item.lineId, item.quantity - 1)}
@@ -154,8 +149,8 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                         +
                       </button>
                     </div>
-                    <div style={{ color: "var(--gold)", fontWeight: 400 }}>
-                      {formatRupiah(item.retailPrice * item.quantity)}
+                    <div style={{ color: "var(--gold)", fontWeight: 400, whiteSpace: "nowrap" }}>
+                      {formatRupiah(pricing.subtotal)}
                     </div>
                   </div>
                 </div>
@@ -214,7 +209,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               </button>
             </Link>
             <div style={{ marginTop: 12, textAlign: "center", fontSize: 11, color: "var(--text-dim)" }}>
-              Free shipping on all orders
+              Ongkir dihitung saat checkout
             </div>
           </div>
         )}

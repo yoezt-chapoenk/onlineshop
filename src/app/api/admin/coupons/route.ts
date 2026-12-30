@@ -18,7 +18,7 @@ const CouponSchema = z.object({
 });
 
 export async function GET() {
-  const ctx = adminClientOrError();
+  const ctx = await adminClientOrError();
   if (!ctx.ok) return ctx.response;
   const { data, error } = await ctx.supabase
     .from("coupons")
@@ -29,7 +29,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const ctx = adminClientOrError();
+  const ctx = await adminClientOrError();
   if (!ctx.ok) return ctx.response;
   const body = await request.json().catch(() => null);
   const parsed = CouponSchema.safeParse(body);

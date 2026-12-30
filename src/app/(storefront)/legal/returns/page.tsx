@@ -3,6 +3,7 @@ import LegalPage from "@/components/legal/LegalPage";
 
 export const metadata: Metadata = {
   title: "Kebijakan Pengembalian",
+  alternates: { canonical: "/legal/returns" },
 };
 
 export default function ReturnsPage() {

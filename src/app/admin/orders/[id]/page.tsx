@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getAdminClient } from "@/lib/supabase/admin";
+import { getVerifiedAdminClient } from "@/lib/admin/api";
 import { money, formatDateTime, STATUS_BADGE, type OrderStatus } from "@/lib/admin/format";
 import OrderActions from "./OrderActions";
 
@@ -51,7 +51,7 @@ export default async function AdminOrderDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const supabase = getAdminClient();
+  const supabase = await getVerifiedAdminClient();
   if (!supabase) {
     return (
       <div className="rounded-2xl border border-[color:var(--color-blue-200)] bg-[color:var(--color-blue-50)] p-6 text-sm">

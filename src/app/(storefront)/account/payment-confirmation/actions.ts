@@ -1,6 +1,6 @@
 "use server";
 
-import { getServerSupabase } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/supabase/server";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { getR2Config } from "@/lib/storage/r2";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
@@ -16,11 +16,11 @@ const EXT: Record<string, string> = {
 };
 
 export async function submitPaymentConfirmation(formData: FormData) {
-  const supabase = await getServerSupabase();
-  if (!supabase) return { error: "Database not configured" };
+  const { authUser } = await getCurrentUser();
+  if (!authUser?.email) return { error: "Silakan masuk terlebih dahulu." };
 
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) return { error: "Not logged in" };
+  const adminClient = getAdminClient();
+  if (!adminClient) return { error: "Layanan belum dikonfigurasi." };
 
   const orderNumber = formData.get("order_number") as string;
   const accountName = formData.get("account_name") as string;
@@ -32,17 +32,18 @@ export async function submitPaymentConfirmation(formData: FormData) {
     return { error: "Semua field harus diisi" };
   }
 
-  const amount = parseInt(amountStr.replace(/\\D/g, ""));
+  const amount = parseInt(amountStr.replace(/\D/g, ""), 10);
   if (isNaN(amount) || amount <= 0) {
     return { error: "Nominal tidak valid" };
   }
 
   // 1. Verify that the order belongs to this customer
-  const { data: order } = await supabase
+  const { data: order } = await adminClient
     .from("orders")
     .select("id, status")
     .eq("order_number", orderNumber)
-    .single();
+    .eq("customer_email", authUser.email)
+    .maybeSingle();
 
   if (!order) {
     return { error: "Pesanan tidak ditemukan atau bukan milik Anda" };
@@ -85,10 +86,7 @@ export async function submitPaymentConfirmation(formData: FormData) {
 
   const receiptUrl = `${r2.publicUrl}/${key}`;
 
-  // 3. Save to database using Admin Client (bypassing RLS because we don't have an insert policy)
-  const adminClient = getAdminClient();
-  if (!adminClient) return { error: "Database admin not configured" };
-
+  // 3. Save to database (no insert policy, so this uses the service role)
   const { error: insertError } = await adminClient
     .from("payment_confirmations")
     .insert({

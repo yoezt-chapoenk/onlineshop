@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getAdminClient } from "@/lib/supabase/admin";
+import { getVerifiedAdminClient } from "@/lib/admin/api";
 import {
   ORDER_STATUSES,
   type OrderStatus,
@@ -28,7 +28,7 @@ async function loadOrders(searchParams: SearchParams): Promise<{
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
 
-  const supabase = getAdminClient();
+  const supabase = await getVerifiedAdminClient();
   if (!supabase) return { configured: false, orders: [], total: 0, page };
 
   let query = supabase

@@ -14,7 +14,8 @@ export default function AdminAffiliatesClient({ pendingWithdrawals, topAffiliate
     if (action === "rejected" && !confirm("Tolak pencairan dana ini? Saldo akan dikembalikan ke agen.")) return;
     
     setProcessing(id);
-    await processWithdrawal(id, action);
+    const res = await processWithdrawal(id, action);
+    if (res.error) alert(res.error);
     setProcessing(null);
   }
 

@@ -9,6 +9,11 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://juragangrosir.example.com"
 ).replace(/\/$/, "");
 
+// Host yang dipakai untuk canonical, sitemap, robots, dan JSON-LD. Sengaja
+// tidak dibaca dari NEXT_PUBLIC_SITE_URL: apex dialihkan ke www, sedangkan env
+// itu juga dipakai untuk link auth Supabase.
+export const CANONICAL_URL = "https://www.juragangrosir.com";
+
 // Customer support — used by the floating WhatsApp button and contact CTAs.
 // In production this should come from admin site_settings.
 export const WHATSAPP_NUMBER = "6282251220020";

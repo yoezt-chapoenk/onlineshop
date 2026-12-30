@@ -57,7 +57,7 @@ export default function ShopClient({
   const cats = ["All", ...categories.map(c => c.slug)];
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg)", paddingTop: 64 }}>
+    <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
       <PageHeader
         eyebrow="Shop"
         title="All Eyewear"
@@ -99,7 +99,7 @@ export default function ShopClient({
 
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             <span style={{ fontSize: 12, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--text-muted)" }}>
-              {filtered.length} products
+              {filtered.length} produk
             </span>
             <select
               value={sort}
@@ -129,7 +129,7 @@ export default function ShopClient({
         {/* Grid */}
         {filtered.length === 0 ? (
           <div style={{ textAlign: "center", padding: "120px 0", color: "var(--text-dim)" }}>
-            No products found.
+            Produk tidak ditemukan.
           </div>
         ) : (
           <div style={{

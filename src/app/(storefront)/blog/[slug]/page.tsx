@@ -5,7 +5,7 @@ import { formatDateTime } from "@/lib/admin/format";
 import { parseMarkdown } from "@/lib/markdown";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import Script from "next/script";
+import JsonLd from "@/components/seo/JsonLd";
 
 export const revalidate = 3600;
 
@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   return {
     title: data.title,
+    alternates: { canonical: `/blog/${slug}` },
     description: data.content.slice(0, 160).replace(/[#*`_\[\]]/g, ''),
     openGraph: {
       images: data.image_url ? [data.image_url] : [],
@@ -54,7 +55,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     "headline": data.title,
-    "image": data.image_url ? [data.image_url] : [],
+    ...(data.image_url && { "image": [data.image_url] }),
     "datePublished": data.created_at,
     "dateModified": data.updated_at,
     "author": [{
@@ -65,11 +66,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
 
   return (
     <div style={{ maxWidth: 800, margin: "0 auto", padding: "64px 24px" }}>
-      <Script
-        id={`article-jsonld-${slug}`}
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       
       <Link href="/blog" style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13, color: "var(--gold)", textDecoration: "none", marginBottom: 32 }}>
         <ArrowLeft style={{ width: 16, height: 16 }} /> Kembali ke Blog

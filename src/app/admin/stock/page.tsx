@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getAdminClient } from "@/lib/supabase/admin";
+import { getVerifiedAdminClient } from "@/lib/admin/api";
 import { formatDateTime } from "@/lib/admin/format";
 import Pagination from "@/components/admin/Pagination";
 
@@ -37,7 +37,7 @@ export default async function AdminStockPage({
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
 
-  const supabase = getAdminClient();
+  const supabase = await getVerifiedAdminClient();
   let configured = false;
   let rows: Row[] = [];
   let total = 0;

@@ -30,7 +30,7 @@ const TILES: Tile[] = [
     label: "Optical",
     subtitle: "Prescription ready",
     href: "/collections/eyeglasses",
-    color: "#e8ddd0",
+    color: "var(--frame-silver)",
     shape: "round",
   },
   {
@@ -38,7 +38,7 @@ const TILES: Tile[] = [
     label: "Limited",
     subtitle: "Archive editions",
     href: "/collections/accessories",
-    color: "#4a3728",
+    color: "var(--frame-tortoise)",
     shape: "cateye",
   },
 ];

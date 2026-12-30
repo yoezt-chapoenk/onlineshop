@@ -12,7 +12,7 @@ const BulkSchema = z.object({
 });
 
 export async function PATCH(request: Request) {
-  const ctx = adminClientOrError();
+  const ctx = await adminClientOrError();
   if (!ctx.ok) return ctx.response;
 
   const body = await request.json().catch(() => null);

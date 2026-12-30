@@ -1,4 +1,5 @@
-import { getServerSupabase } from "@/lib/supabase/server";
+import { getAdminClient } from "@/lib/supabase/admin";
+import { getCurrentUser } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import PaymentConfirmationClient from "./PaymentConfirmationClient";
 
@@ -8,17 +9,19 @@ export const metadata = {
 
 export default async function PaymentConfirmationPage(props: { searchParams: Promise<{ order?: string }> }) {
   const searchParams = await props.searchParams;
-  const supabase = await getServerSupabase();
-  if (!supabase) return <div>Database not configured</div>;
+  const { authUser } = await getCurrentUser();
+  if (!authUser?.email) redirect("/login");
 
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) redirect("/login");
+  // RLS menutup orders dan payment_confirmations dari klien pengguna, jadi
+  // dibaca lewat service role dan selalu disaring dengan email yang login.
+  const supabase = getAdminClient();
+  if (!supabase) return <div>Database not configured</div>;
 
   // Fetch pending orders for this user to populate a dropdown
   const { data: pendingOrders } = await supabase
     .from("orders")
     .select("order_number, total, created_at")
-    .eq("customer_email", session.user.email)
+    .eq("customer_email", authUser.email)
     .eq("status", "pending")
     .order("created_at", { ascending: false });
 
@@ -26,7 +29,7 @@ export default async function PaymentConfirmationPage(props: { searchParams: Pro
   const { data: myConfirmations } = await supabase
     .from("payment_confirmations")
     .select("*, orders!inner(customer_email)")
-    .eq("orders.customer_email", session.user.email)
+    .eq("orders.customer_email", authUser.email)
     .order("created_at", { ascending: false })
     .limit(10);
 

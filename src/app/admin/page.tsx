@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getAdminClient } from "@/lib/supabase/admin";
+import { getVerifiedAdminClient } from "@/lib/admin/api";
 import { money, formatDateTime, STATUS_BADGE, type OrderStatus } from "@/lib/admin/format";
 
 export const dynamic = "force-dynamic";
@@ -49,7 +49,7 @@ async function loadOverview(): Promise<{
   bestSellers: BestSeller[];
   lowStock: LowStockItem[];
 }> {
-  const supabase = getAdminClient();
+  const supabase = await getVerifiedAdminClient();
   if (!supabase) {
     return {
       configured: false,
