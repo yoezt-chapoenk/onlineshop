@@ -13,7 +13,6 @@
 | Domain | juragangrosir.com |
 | Alamat Fisik | Dusun Krajan 1, RT 002/008 Jombang, Kec. Jombang, Kab. Jember, Jawa Timur 68168 |
 | Kontak | WhatsApp: +62 812 3456 7890 |
-| Email | support@juragangrosir.id |
 
 ---
 

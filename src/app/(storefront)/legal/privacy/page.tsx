@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/legal/LegalPage";
+import { STORE_PHONE } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Kebijakan Privasi",
@@ -44,7 +45,7 @@ export default function PrivacyPage() {
         {
           heading: "5. Hak Anda",
           body: [
-            "Anda dapat meminta akses, pembaruan, atau penghapusan informasi pribadi Anda kapan saja dengan menghubungi kami di support@juragangrosir.id.",
+            `Anda dapat meminta akses, pembaruan, atau penghapusan informasi pribadi Anda kapan saja dengan menghubungi WhatsApp kami di ${STORE_PHONE}.`,
           ],
         },
       ]}
