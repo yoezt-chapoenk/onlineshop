@@ -41,7 +41,10 @@ export default async function AdminReviewsPage({
     if (status !== "all") q = q.eq("status", status);
 
     const { data, count } = await q;
-    rows = (data ?? []) as unknown as ReviewRow[];
+    rows = ((data ?? []) as unknown as ReviewRow[]).map((r) => ({
+      ...r,
+      created_at_human: formatDateTime(r.created_at),
+    }));
     total = count ?? 0;
   }
 
@@ -87,7 +90,7 @@ export default async function AdminReviewsPage({
         })}
       </div>
 
-      <ReviewsClient rows={rows} formatDate={(s) => formatDateTime(s)} />
+      <ReviewsClient rows={rows} />
 
       <Pagination
         page={page}

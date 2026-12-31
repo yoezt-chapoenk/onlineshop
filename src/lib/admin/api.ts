@@ -5,7 +5,7 @@ import { isValidAdminAuth } from "@/lib/admin/basic-auth";
 import { getAdminClient } from "@/lib/supabase/admin";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-async function isAdminRequest(): Promise<boolean> {
+export async function isAdminRequest(): Promise<boolean> {
   return isValidAdminAuth((await headers()).get("authorization"));
 }
 

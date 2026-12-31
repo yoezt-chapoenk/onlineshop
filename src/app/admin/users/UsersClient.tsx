@@ -29,7 +29,6 @@ export default function UsersClient({ rows }: { rows: UserRow[] }) {
   const [error, setError] = useState<string | null>(null);
 
   async function setRole(id: string, role: UserRow["role"]) {
-    if (role === "admin" && !confirm("Promote user to admin? They will have full dashboard access.")) return;
     setBusyId(id);
     setError(null);
     const res = await fetch(`/api/admin/users/${id}/role`, {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/supabase/server";
+import { notFound } from "next/navigation";
+import { isAdminRequest } from "@/lib/admin/api";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import ThemeToggleButton from "@/components/layout/ThemeToggleButton";
 import {
@@ -37,7 +37,7 @@ const NAV = [
   { href: "/admin/payments", label: "Payments", icon: Receipt },
   { href: "/admin/coupons", label: "Coupons", icon: Ticket },
   { href: "/admin/customers", label: "Customers", icon: Users },
-  { href: "/admin/users", label: "Admin users", icon: ShieldCheck },
+  { href: "/admin/users", label: "Users", icon: ShieldCheck },
   { href: "/admin/reseller-applications", label: "Resellers", icon: UserPlus },
   { href: "/admin/reviews", label: "Reviews", icon: Star },
   { href: "/admin/contact-messages", label: "Messages", icon: MessageSquare },
@@ -53,10 +53,8 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { profile } = await getCurrentUser();
-  if (!profile || profile.role !== "admin") {
-    redirect("/login");
-  }
+  // proxy.ts sudah meminta password; ini berjaga bila proxy terlewati.
+  if (!(await isAdminRequest())) notFound();
   return (
     <ThemeProvider>
       <div style={{ minHeight: "100vh", background: "var(--bg)", color: "var(--text)" }}>

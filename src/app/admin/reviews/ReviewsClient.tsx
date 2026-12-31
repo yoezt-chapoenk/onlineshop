@@ -12,13 +12,13 @@ export interface ReviewRow {
   comment: string | null;
   status: "pending" | "approved" | "rejected";
   created_at: string;
+  created_at_human: string;
   products: { name: string; slug: string } | null;
   users: { full_name: string | null; email: string } | null;
 }
 
 interface Props {
   rows: ReviewRow[];
-  formatDate: (iso: string) => string;
 }
 
 const STATUS_STYLE: Record<ReviewRow["status"], { bg: string; color: string; label: string }> = {
@@ -27,7 +27,7 @@ const STATUS_STYLE: Record<ReviewRow["status"], { bg: string; color: string; lab
   rejected: { bg: "rgba(239,68,68,0.1)", color: "var(--error)", label: "Rejected" },
 };
 
-export default function ReviewsClient({ rows, formatDate }: Props) {
+export default function ReviewsClient({ rows }: Props) {
   const router = useRouter();
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -85,7 +85,7 @@ export default function ReviewsClient({ rows, formatDate }: Props) {
                 <span style={{ fontSize: 11, padding: "2px 10px", borderRadius: 999, background: badge.bg, color: badge.color, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.1em" }}>
                   {badge.label}
                 </span>
-                <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{formatDate(r.created_at)}</span>
+                <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{r.created_at_human}</span>
               </div>
               <p style={{ fontSize: 14, color: "var(--text)", marginTop: 12, lineHeight: 1.6 }}>
                 {r.comment || <em style={{ color: "var(--text-dim)" }}>(no comment)</em>}
