@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil, Trash2, Upload, Download, Search } from "lucide-react";
+import { Pencil, Trash2, Upload, Download, FolderUp, Search } from "lucide-react";
 import { money } from "@/lib/admin/format";
 
 interface Row {
@@ -30,6 +30,39 @@ interface ImportResult {
   failed: { row: number; sku?: string; reason: string }[];
 }
 
+interface PhotoResult {
+  uploaded: number;
+  failed: { path: string; reason: string }[];
+}
+
+const PHOTO_PATH = /(?:^|\/)(products\/[^/]+\/[^/]+\.(?:webp|jpe?g|png|gif))$/i;
+const PHOTO_CONCURRENCY = 4;
+const PHOTO_ATTEMPTS = 3;
+
+/** Uploads one photo; returns null on success, otherwise the reason. */
+async function uploadPhoto(file: File, path: string): Promise<string | null> {
+  let reason = "Unggah gagal";
+  for (let attempt = 1; attempt <= PHOTO_ATTEMPTS; attempt += 1) {
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("path", path);
+      const res = await fetch("/api/admin/products/upload-image", {
+        method: "POST",
+        body: fd,
+      });
+      if (res.ok) return null;
+      const body = await res.json().catch(() => null);
+      reason = body?.error ?? `Unggah gagal (${res.status})`;
+      // A rejected file or missing configuration will not fix itself.
+      if (res.status < 500 || res.status === 503) return reason;
+    } catch (err) {
+      reason = err instanceof Error ? err.message : reason;
+    }
+  }
+  return reason;
+}
+
 export default function ProductsClient({ initialProducts, categories }: Props) {
   const router = useRouter();
   const [products, setProducts] = useState<Row[]>(initialProducts);
@@ -40,7 +73,10 @@ export default function ProductsClient({ initialProducts, categories }: Props) {
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState<ImportResult | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
+  const [photoProgress, setPhotoProgress] = useState<string | null>(null);
+  const [photoResult, setPhotoResult] = useState<PhotoResult | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const folderInputRef = useRef<HTMLInputElement>(null);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -78,6 +114,61 @@ export default function ProductsClient({ initialProducts, categories }: Props) {
     } finally {
       setBusyId(null);
     }
+  }
+
+  /**
+   * Imports a folder holding the spreadsheet and its photos
+   * (`…/products/<kode>/<nama>.webp`). Photos go first, so products never
+   * appear in the store without their pictures.
+   */
+  async function handleFolder(files: File[]) {
+    if (folderInputRef.current) folderInputRef.current.value = "";
+    setImportError(null);
+    setImportResult(null);
+    setPhotoResult(null);
+
+    const visible = files.filter((f) => !/^(\.|~\$)/.test(f.name));
+    const sheets = visible.filter((f) => /\.(csv|xlsx)$/i.test(f.name));
+    const photos = visible.flatMap((file) => {
+      const path = PHOTO_PATH.exec(file.webkitRelativePath)?.[1];
+      return path ? [{ file, path }] : [];
+    });
+    if (sheets.length > 1) {
+      setImportError(
+        `Folder berisi ${sheets.length} file CSV/XLSX. Sisakan satu saja.`,
+      );
+      return;
+    }
+    if (sheets.length === 0 && photos.length === 0) {
+      setImportError(
+        "Tidak ada file CSV/XLSX atau foto products/<kode>/<nama> di folder ini.",
+      );
+      return;
+    }
+
+    setImporting(true);
+    const failed: PhotoResult["failed"] = [];
+    const queue = [...photos];
+    let done = 0;
+    const worker = async () => {
+      for (let next = queue.shift(); next; next = queue.shift()) {
+        const reason = await uploadPhoto(next.file, next.path);
+        if (reason) failed.push({ path: next.path, reason });
+        done += 1;
+        setPhotoProgress(`Mengunggah foto ${done}/${photos.length}…`);
+      }
+    };
+    try {
+      if (photos.length > 0) {
+        setPhotoProgress(`Mengunggah foto 0/${photos.length}…`);
+        await Promise.all(Array.from({ length: PHOTO_CONCURRENCY }, worker));
+        setPhotoResult({ uploaded: photos.length - failed.length, failed });
+      }
+    } finally {
+      setPhotoProgress(null);
+      setImporting(false);
+    }
+    if (sheets[0]) await handleImport(sheets[0]);
   }
 
   async function handleImport(file: File) {
@@ -133,7 +224,7 @@ export default function ProductsClient({ initialProducts, categories }: Props) {
             disabled={importing}
           >
             <Upload style={{ width: 14, height: 14 }} />{" "}
-            {importing ? "Mengimpor…" : "Impor CSV/XLSX"}
+            {importing && !photoProgress ? "Mengimpor…" : "Impor CSV/XLSX"}
           </button>
           <input
             ref={fileInputRef}
@@ -142,8 +233,30 @@ export default function ProductsClient({ initialProducts, categories }: Props) {
             style={{ display: "none" }}
             onChange={(e) => {
               const f = e.target.files?.[0];
-              if (f) handleImport(f);
+              if (f) {
+                setPhotoResult(null);
+                handleImport(f);
+              }
             }}
+          />
+          <button
+            type="button"
+            className="btn btn-outline"
+            style={{ fontSize: 12, display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px" }}
+            onClick={() => folderInputRef.current?.click()}
+            disabled={importing}
+          >
+            <FolderUp style={{ width: 14, height: 14 }} />{" "}
+            {photoProgress ?? "Impor folder + foto"}
+          </button>
+          <input
+            ref={folderInputRef}
+            type="file"
+            multiple
+            {...{ webkitdirectory: "" }}
+            aria-label="Folder produk dan foto"
+            style={{ display: "none" }}
+            onChange={(e) => handleFolder(Array.from(e.target.files ?? []))}
           />
           <Link href="/admin/products/new" className="btn btn-primary" style={{ fontSize: 12, padding: "6px 12px" }}>
             + New product
@@ -154,6 +267,25 @@ export default function ProductsClient({ initialProducts, categories }: Props) {
       {importError && (
         <div style={{ borderRadius: 16, border: "1px solid var(--error)", background: "rgba(255,0,0,0.05)", padding: 16, fontSize: 14, color: "var(--error)" }}>
           {importError}
+        </div>
+      )}
+      {photoResult && (
+        <div role="status" style={{ borderRadius: 16, border: `1px solid var(${photoResult.failed.length > 0 ? "--error" : "--gold"})`, background: "var(--surface)", padding: 16, fontSize: 14, color: "var(--text)" }}>
+          <div style={{ fontWeight: 600 }}>
+            Foto: {photoResult.uploaded} terunggah, {photoResult.failed.length} gagal.
+          </div>
+          {photoResult.failed.length > 0 && (
+            <ul style={{ marginTop: 8, paddingLeft: 20, fontSize: 12 }}>
+              {photoResult.failed.slice(0, 10).map((f) => (
+                <li key={f.path}>
+                  {f.path}: {f.reason}
+                </li>
+              ))}
+              {photoResult.failed.length > 10 && (
+                <li>+{photoResult.failed.length - 10} lagi…</li>
+              )}
+            </ul>
+          )}
         </div>
       )}
       {importResult && (

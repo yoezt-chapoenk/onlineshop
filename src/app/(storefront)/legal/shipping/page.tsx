@@ -3,6 +3,7 @@ import LegalPage from "@/components/legal/LegalPage";
 
 export const metadata: Metadata = {
   title: "Kebijakan Pengiriman",
+  alternates: { canonical: "/legal/shipping" },
 };
 
 export default function ShippingPolicyPage() {

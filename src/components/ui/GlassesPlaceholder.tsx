@@ -21,14 +21,16 @@ export function GlassesPlaceholder({
   const l2x = cx + gap / 2;
   const ly = cy - lensH / 2;
   const strokeW = 2.5;
+  // Warna ikut di id: tanpa itu semua kacamata sebentuk memakai warna yang pertama.
+  const gradientId = `lg-${shape}-${color.replace(/[^a-zA-Z0-9]/g, "")}`;
   const cat = shape === "cateye" || shape === "cat-eye";
   const bfly = shape === "butterfly";
   const shield = shape === "shield";
 
   return (
-    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ display: "block" }}>
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ display: "block", maxWidth: "100%", height: "auto" }}>
       <defs>
-        <linearGradient id={`lg-${shape}`} x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor={color} stopOpacity="0.9" />
           <stop offset="100%" stopColor={color} stopOpacity="0.4" />
         </linearGradient>
@@ -43,14 +45,14 @@ export function GlassesPlaceholder({
         cat ? (
           <path key={i}
             d={`M${x},${ly + lensH * 0.6} Q${x},${ly} ${x + lensW * 0.3},${ly} L${x + lensW * 0.85},${ly} Q${x + lensW},${ly} ${x + lensW},${ly + lensH * 0.5} L${x + lensW},${ly + lensH} Q${x + lensW},${ly + lensH} ${x + lensW * 0.5},${ly + lensH} Q${x},${ly + lensH} ${x},${ly + lensH * 0.6}Z`}
-            fill={`url(#lg-${shape})`} stroke={color} strokeWidth={strokeW} />
+            fill={`url(#${gradientId})`} stroke={color} strokeWidth={strokeW} />
         ) : bfly ? (
           <path key={i}
             d={`M${x + lensW * 0.5},${ly + lensH * 0.5} Q${x},${ly} ${x},${ly + lensH * 0.5} Q${x},${ly + lensH} ${x + lensW * 0.5},${ly + lensH} Q${x + lensW},${ly + lensH * 0.8} ${x + lensW},${ly + lensH * 0.5} Q${x + lensW},${ly} ${x + lensW * 0.5},${ly + lensH * 0.5}Z`}
-            fill={`url(#lg-${shape})`} stroke={color} strokeWidth={strokeW} />
+            fill={`url(#${gradientId})`} stroke={color} strokeWidth={strokeW} />
         ) : (
           <rect key={i} x={x} y={ly} width={lensW} height={lensH} rx={rx} ry={rx}
-            fill={`url(#lg-${shape})`} stroke={color} strokeWidth={strokeW} />
+            fill={`url(#${gradientId})`} stroke={color} strokeWidth={strokeW} />
         )
       )}
     </svg>

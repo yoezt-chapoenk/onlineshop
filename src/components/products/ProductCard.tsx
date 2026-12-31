@@ -1,73 +1,51 @@
-"use client";
-
+import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import type { Product } from "@/lib/types";
+import type { ProductSummary } from "@/lib/types";
+import { OPTIMIZED_IMAGE_PREFIX } from "@/lib/constants";
 import { formatRupiah } from "@/lib/format";
-import { useCart } from "@/components/cart/CartProvider";
 import { GlassesPlaceholder } from "@/components/ui/GlassesPlaceholder";
+import { FRAME_COLOR } from "@/lib/frame-colors";
+import AddToBagButton from "./AddToBagButton";
 
 interface Props {
-  product: Product;
+  product: ProductSummary;
   className?: string;
 }
 
-export default function ProductCard({ product }: Props) {
-  const [hovered, setHovered] = useState(false);
-  const { addItem } = useCart();
-  const [added, setAdded] = useState(false);
+// next/image menolak domain di luar next.config, dan satu foto seperti itu
+// akan menggagalkan seluruh katalog. Foto dari domain lain dimuat apa adanya.
 
-  const hasVariants = (product.variants?.length ?? 0) > 0;
-
-  function handleAdd(e: React.MouseEvent) {
-    e.preventDefault();
-    e.stopPropagation();
-    addItem(product, 1);
-    setAdded(true);
-    window.setTimeout(() => setAdded(false), 1200);
-  }
-
-  // Map frameColor to hex
-  const mappedColor =
-    product.frameColor === "black"
-      ? "#1a1a1a"
-      : product.frameColor === "gold"
-      ? "#c9a96e"
-      : product.frameColor === "tortoise"
-      ? "#4a3728"
-      : product.frameColor === "silver"
-      ? "#e8ddd0"
-      : "#3a3a3a";
-
-  const tag = product.isNewArrival ? "New" : product.isBestSeller ? "Bestseller" : null;
+export default function ProductCard({ product, className }: Props) {
+  const tag = product.isNewArrival
+    ? "New"
+    : product.isBestSeller
+    ? "Bestseller"
+    : null;
 
   return (
-    <div
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      style={{ cursor: "pointer" }}
-    >
-      <Link href={`/shop/${product.slug}`} style={{ textDecoration: 'none', display: 'block' }}>
-        <div
-          style={{
-            position: "relative",
-            background: "var(--surface)",
-            padding: "40px 32px 32px",
-            transition: "transform 0.35s ease",
-            transform: hovered ? "translateY(-4px)" : "none",
-            overflow: "hidden",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              height: 120,
-            }}
-          >
-            <GlassesPlaceholder color={mappedColor} shape={product.frame} width={220} height={110} />
-          </div>
+    <div className={`product-card ${className ?? ""}`.trim()}>
+      <Link
+        href={`/shop/${product.slug}`}
+        style={{ textDecoration: "none", display: "block" }}
+      >
+        <div className="product-card-media">
+          {product.imageUrl ? (
+            <Image
+              src={product.imageUrl}
+              alt={product.name}
+              fill
+              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+              unoptimized={!product.imageUrl.startsWith(OPTIMIZED_IMAGE_PREFIX)}
+              style={{ objectFit: "cover" }}
+            />
+          ) : (
+            <GlassesPlaceholder
+              color={FRAME_COLOR[product.frameColor] ?? "var(--frame-dark)"}
+              shape={product.frame}
+              width={220}
+              height={110}
+            />
+          )}
           {tag && (
             <div
               style={{
@@ -86,19 +64,7 @@ export default function ProductCard({ product }: Props) {
               {tag}
             </div>
           )}
-          {/* hover overlay */}
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              background: "var(--overlay-sm)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              opacity: hovered ? 1 : 0,
-              transition: "opacity 0.3s",
-            }}
-          >
+          <div className="product-card-overlay">
             <span
               style={{
                 fontFamily: "var(--font-sans)",
@@ -115,12 +81,12 @@ export default function ProductCard({ product }: Props) {
           </div>
         </div>
       </Link>
-      
-      {/* Info */}
+
       <div
         style={{
           padding: "18px 0 0",
           display: "flex",
+          gap: 12,
           justifyContent: "space-between",
           alignItems: "flex-start",
         }}
@@ -137,55 +103,25 @@ export default function ProductCard({ product }: Props) {
           >
             {product.name}
           </div>
-          <div style={{ fontSize: 12, color: "var(--text-muted)", letterSpacing: "0.08em" }}>
+          <div
+            style={{
+              fontSize: 12,
+              color: "var(--text-muted)",
+              letterSpacing: "0.08em",
+            }}
+          >
             {product.categoryLabel}
           </div>
         </div>
-        <div style={{ textAlign: "right" }}>
+        <div style={{ textAlign: "right", flexShrink: 0, whiteSpace: "nowrap" }}>
           <div style={{ fontSize: 16, color: "var(--gold)", fontWeight: 400 }}>
             {formatRupiah(product.retailPrice)}
           </div>
-          {hasVariants ? (
-            <Link href={`/shop/${product.slug}`} style={{ textDecoration: 'none' }}>
-              <button
-                style={{
-                  marginTop: 6,
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  fontSize: 10,
-                  letterSpacing: "0.16em",
-                  textTransform: "uppercase",
-                  color: hovered ? "var(--gold)" : "var(--text-dim)",
-                  fontFamily: "var(--font-sans)",
-                  transition: "color 0.2s",
-                  padding: 0,
-                }}
-              >
-                View Options
-              </button>
-            </Link>
-          ) : (
-            <button
-              onClick={handleAdd}
-              disabled={product.stock === 0}
-              style={{
-                marginTop: 6,
-                background: "none",
-                border: "none",
-                cursor: product.stock === 0 ? "not-allowed" : "pointer",
-                fontSize: 10,
-                letterSpacing: "0.16em",
-                textTransform: "uppercase",
-                color: hovered ? "var(--gold)" : "var(--text-dim)",
-                fontFamily: "var(--font-sans)",
-                transition: "color 0.2s",
-                padding: 0,
-                opacity: product.stock === 0 ? 0.5 : 1
-              }}
-            >
-              {added ? "Added" : product.stock === 0 ? "Out of Stock" : "Add to Bag"}
-            </button>
+          {!product.hasVariants && (
+            <AddToBagButton
+              product={product}
+              className="product-card-cta"
+            />
           )}
         </div>
       </div>

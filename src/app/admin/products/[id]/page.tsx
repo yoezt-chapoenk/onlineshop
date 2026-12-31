@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAdminClient } from "@/lib/supabase/admin";
+import { getVerifiedAdminClient } from "@/lib/admin/api";
 import ProductForm, { type ProductFormValues } from "../ProductForm";
 
 export const dynamic = "force-dynamic";
@@ -53,7 +53,7 @@ export default async function EditProductPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const supabase = getAdminClient();
+  const supabase = await getVerifiedAdminClient();
   if (!supabase) {
     return (
       <div style={{ borderRadius: 16, border: "1px solid var(--gold)", background: "rgba(201,169,110,0.1)", padding: 24, fontSize: 14, color: "var(--text)" }}>

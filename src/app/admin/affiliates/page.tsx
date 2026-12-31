@@ -7,7 +7,7 @@ export const metadata = {
 };
 
 export default async function AdminAffiliatesPage() {
-  const ctx = adminClientOrError();
+  const ctx = await adminClientOrError();
   if (!ctx.ok) redirect("/admin/login");
 
   // Fetch pending withdrawals

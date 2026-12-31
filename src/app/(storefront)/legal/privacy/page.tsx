@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Kebijakan Privasi",
   description:
     "Bagaimana Juragan Grosir mengumpulkan, menggunakan, dan melindungi informasi pribadi Anda.",
+  alternates: { canonical: "/legal/privacy" },
 };
 
 export default function PrivacyPage() {

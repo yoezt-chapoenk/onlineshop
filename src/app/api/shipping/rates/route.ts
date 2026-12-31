@@ -12,7 +12,8 @@ const RateRequestSchema = z.object({
       z.object({
         name: z.string().min(1),
         value: z.number().int().nonnegative(),
-        weight: z.number().int().positive(),
+        // 0 is allowed: getCourierRates substitutes a fallback weight.
+        weight: z.number().int().nonnegative(),
         quantity: z.number().int().positive(),
       }),
     )
@@ -24,20 +25,28 @@ const RateRequestSchema = z.object({
  *
  * Client sends destination postal code + cart items.
  * Origin postal code is always read from server config.
- * Returns Biteship courier options with prices.
+ * Returns courier options with prices.
  */
 export async function POST(request: Request) {
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    return NextResponse.json({ error: "Format permintaan tidak valid." }, { status: 400 });
   }
 
   const parsed = RateRequestSchema.safeParse(body);
   if (!parsed.success) {
+    // Surface the first concrete validation issue so the UI can show a
+    // helpful message instead of a generic "Invalid payload". The full
+    // flatten() output is still returned under `details` for debugging.
+    const flat = parsed.error.flatten();
+    const firstFieldError =
+      Object.values(flat.fieldErrors).flat()[0] ??
+      flat.formErrors[0] ??
+      "Data pengiriman tidak valid.";
     return NextResponse.json(
-      { error: "Invalid payload", details: parsed.error.flatten() },
+      { error: firstFieldError, details: flat },
       { status: 400 },
     );
   }
@@ -49,7 +58,6 @@ export async function POST(request: Request) {
       couriers: ENABLED_COURIERS,
     });
 
-    // Normalize and sort by price ascending
     const options = rates
       .filter((r) => r.price > 0)
       .map((r) => ({
@@ -71,7 +79,7 @@ export async function POST(request: Request) {
     const message = err instanceof Error ? err.message : "Unknown error";
     console.error("[shipping/rates] error:", message);
     return NextResponse.json(
-      { error: message },
+      { error: "Gagal memuat tarif pengiriman. Coba lagi sesaat." },
       { status: 500 },
     );
   }

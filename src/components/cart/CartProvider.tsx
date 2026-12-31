@@ -8,12 +8,21 @@ import {
   useMemo,
   useState,
 } from "react";
-import type { CartItem, Product, ProductVariant } from "@/lib/types";
+import type {
+  CartItem,
+  ProductCartInput,
+  ProductVariant,
+} from "@/lib/types";
+import { pricesForVariant } from "@/lib/pricing";
 
 interface CartContextValue {
   items: CartItem[];
   itemCount: number;
-  addItem: (product: Product, quantity?: number, variant?: ProductVariant) => void;
+  addItem: (
+    product: ProductCartInput,
+    quantity?: number,
+    variant?: ProductVariant,
+  ) => void;
   updateQuantity: (lineId: string, quantity: number) => void;
   removeItem: (lineId: string) => void;
   clear: () => void;
@@ -129,7 +138,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [items, isHydrated]);
 
   const addItem = useCallback(
-    (product: Product, quantity = 1, variant?: ProductVariant) => {
+    (product: ProductCartInput, quantity = 1, variant?: ProductVariant) => {
       const id = lineIdFor(product.id, variant?.id);
       const maxStock = variant ? variant.stock : product.stock;
       setItems((current) => {
@@ -141,13 +150,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
               : i,
           );
         }
-        const unit = variant?.priceOverride ?? product.retailPrice;
-        // Use `!= null` (not truthy) so a legitimate priceOverride of 0
-        // still clears promo/reseller/tier pricing — otherwise the cart
-        // would call calculatePrice with the parent product's reseller
-        // price still populated and display the wrong number while the
-        // server (which uses != null) correctly charges 0.
-        const hasOverride = variant?.priceOverride != null;
+        const prices = pricesForVariant(product, variant?.priceOverride);
         const newItem: CartItem = {
           lineId: id,
           productId: product.id,
@@ -161,17 +164,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           name: product.name,
           sku: variant?.sku ?? product.sku,
           quantity: Math.min(quantity, maxStock),
-          retailPrice: unit,
-          promotionalPrice: hasOverride ? undefined : product.promotionalPrice,
-          resellerPrice: hasOverride ? undefined : product.resellerPrice,
-          priceTiers: hasOverride ? [] : product.priceTiers,
+          ...prices,
           weightGram: product.weightGram,
           frame: product.frame,
           stock: maxStock,
           frameColor: product.frameColor,
           lensColor: product.lensColor,
           category: product.category,
-          imageUrl: product.imageUrls?.[0],
+          imageUrl:
+            variant?.imageUrl ?? product.imageUrl ?? product.imageUrls?.[0],
         };
         return [...current, newItem];
       });

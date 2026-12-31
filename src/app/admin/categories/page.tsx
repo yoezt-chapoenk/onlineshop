@@ -1,4 +1,4 @@
-import { getAdminClient } from "@/lib/supabase/admin";
+import { getVerifiedAdminClient } from "@/lib/admin/api";
 import CategoriesClient from "./CategoriesClient";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +11,7 @@ interface Category {
 }
 
 export default async function AdminCategoriesPage() {
-  const supabase = getAdminClient();
+  const supabase = await getVerifiedAdminClient();
   let categories: Category[] = [];
   let configured = false;
   if (supabase) {

@@ -6,7 +6,7 @@
 export const t = {
   // Brand / general
   brand: "Juragan Grosir",
-  tagline: "Kacamata Premium dan Grosir",
+  tagline: "Grosir Kacamata Murah, Bisa Ecer",
 
   // Header
   nav: {
@@ -153,11 +153,11 @@ export const t = {
     profileSaved: "Profil berhasil disimpan.",
     submitResellerApplication: "Ajukan jadi reseller",
     resellerExplain:
-      "Resellers mendapatkan harga khusus untuk setiap pembelian. Lengkapi aplikasi di bawah ini, dan tim kami akan meninjau dalam 1–2 hari kerja.",
+      "Reseller mendapatkan harga khusus mulai 6 pcs per produk dan warna. Lengkapi aplikasi di bawah ini, dan tim kami akan meninjau dalam 1–2 hari kerja.",
     pendingResellerNote:
       "Aplikasi reseller Anda sedang ditinjau. Anda akan menerima email setelah disetujui.",
     approvedResellerNote:
-      "Akun reseller Anda sudah aktif. Harga reseller berlaku otomatis di setiap pembelian.",
+      "Akun reseller Anda sudah aktif. Harga reseller berlaku otomatis mulai 6 pcs per produk dan warna.",
     rejectedResellerNote:
       "Aplikasi reseller Anda tidak disetujui. Hubungi tim kami untuk informasi lebih lanjut.",
   },

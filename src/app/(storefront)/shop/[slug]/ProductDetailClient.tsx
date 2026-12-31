@@ -5,10 +5,15 @@ import { Minus, Plus, ShoppingCart, Star } from "lucide-react";
 import { useMemo, useState, useEffect } from "react";
 import clsx from "clsx";
 import type { Product, ProductVariant } from "@/lib/types";
-import { calculatePrice } from "@/lib/pricing";
+import {
+  calculatePrice,
+  pricesForVariant,
+  RESELLER_MIN_QTY,
+} from "@/lib/pricing";
 import { formatRupiah } from "@/lib/format";
 import { useCart } from "@/components/cart/CartProvider";
 import { useSession } from "@/components/auth/SessionProvider";
+import { FRAME_COLOR } from "@/lib/frame-colors";
 import { GlassesPlaceholder } from "@/components/ui/GlassesPlaceholder";
 
 interface Props {
@@ -79,6 +84,8 @@ export default function ProductDetailClient({ product }: Props) {
     setActiveImage(imageForSelection);
   }, [imageForSelection]);
 
+  const [wideImage, setWideImage] = useState<string | null>(null);
+
   const allSelected = axes.every((a) => Boolean(selected[a]));
   const activeStock = hasVariants
     ? matchedVariant?.stock ?? 0
@@ -89,17 +96,11 @@ export default function ProductDetailClient({ product }: Props) {
 
   const effectiveQty = Math.max(1, Math.min(quantity, activeStock || 1));
   const variantUnitPrice = matchedVariant?.priceOverride;
-  const pricing = variantUnitPrice != null
-    ? {
-        unitPrice: variantUnitPrice,
-        subtotal: variantUnitPrice * effectiveQty,
-        appliedType: "retail" as const,
-        tierLabel: null,
-      }
-    : calculatePrice(product, effectiveQty, isReseller);
+  const prices = pricesForVariant(product, variantUnitPrice);
+  const pricing = calculatePrice(prices, effectiveQty, isReseller);
 
   const showSale =
-    !variantUnitPrice &&
+    variantUnitPrice == null &&
     product.promotionalPrice &&
     product.promotionalPrice < product.retailPrice;
 
@@ -140,48 +141,45 @@ export default function ProductDetailClient({ product }: Props) {
   }
 
   // Map frameColor to hex
-  const mappedColor =
-    product.frameColor === "black"
-      ? "#1a1a1a"
-      : product.frameColor === "gold"
-      ? "#c9a96e"
-      : product.frameColor === "tortoise"
-      ? "#4a3728"
-      : product.frameColor === "silver"
-      ? "#e8ddd0"
-      : "#3a3a3a";
+  const mappedColor = FRAME_COLOR[product.frameColor] ?? "var(--frame-dark)";
 
   const tag = product.isNewArrival ? "New" : product.isBestSeller ? "Bestseller" : null;
 
   return (
     <div>
-      <div style={{
-        background: "var(--surface)", width: "100%",
-        display: "grid", gridTemplateColumns: "1fr",
-        gap: 0,
-        position: "relative",
-      }} className="lg:grid-cols-2 lg:gap-14">
-        
+      <div className="product-detail-grid">
+
         {/* Visual */}
         <div>
           <div style={{
-            background: "var(--bg2)", display: "flex", alignItems: "center",
-            justifyContent: "center", padding: "64px 48px", position: "relative",
-            minHeight: 400
+            background: "var(--bg2)",
+            position: "relative",
+            aspectRatio: "1 / 1",
+            width: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            overflow: "hidden",
           }}>
             {activeImage ? (
               <Image
                 src={activeImage}
                 alt={product.name}
-                width={560}
-                height={300}
-                style={{ maxHeight: 300, objectFit: "contain", transition: "opacity 0.3s" }}
+                fill
+                sizes="(min-width: 1024px) 45vw, 100vw"
+                style={{ objectFit: activeImage === wideImage ? "contain" : "cover" }}
+                // Foto yang jauh lebih lebar dari bingkainya ditampilkan utuh
+                // supaya kacamatanya tidak terpotong.
+                onLoad={(e) => {
+                  const { naturalWidth, naturalHeight } = e.currentTarget;
+                  if (naturalWidth > naturalHeight * 1.5) setWideImage(activeImage);
+                }}
                 priority
               />
             ) : (
               <GlassesPlaceholder color={mappedColor} shape={product.frame} width={280} height={140} />
             )}
-            
+
             {tag && (
               <div style={{
                 position: "absolute", top: 20, left: 20,
@@ -194,42 +192,43 @@ export default function ProductDetailClient({ product }: Props) {
               </div>
             )}
           </div>
-          
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginTop: 16 }}>
-            {product.imageUrls && product.imageUrls.length > 1
-              ? product.imageUrls.slice(0, 4).map((url, i) => (
-                  <button
-                    key={url + i}
-                    type="button"
-                    onClick={() => setActiveImage(url)}
-                    style={{
-                      background: "var(--bg2)", border: activeImage === url ? "2px solid var(--gold)" : "2px solid transparent",
-                      aspectRatio: "1/1", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
-                      padding: 0, overflow: "hidden"
-                    }}
-                  >
-                    <Image
-                      src={url}
-                      alt={`${product.name} ${i + 1}`}
-                      width={120}
-                      height={120}
-                      style={{ height: "100%", width: "100%", objectFit: "cover" }}
-                    />
-                  </button>
-                ))
-              : null}
-          </div>
+
+          {product.imageUrls && product.imageUrls.length > 1 && (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginTop: 16 }}>
+              {product.imageUrls.slice(0, 4).map((url, i) => (
+                <button
+                  key={url + i}
+                  type="button"
+                  onClick={() => setActiveImage(url)}
+                  style={{
+                    background: "var(--bg2)", border: activeImage === url ? "2px solid var(--gold)" : "2px solid transparent",
+                    aspectRatio: "1/1", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
+                    padding: 0, overflow: "hidden"
+                  }}
+                >
+                  <Image
+                    src={url}
+                    alt={`${product.name} ${i + 1}`}
+                    width={120}
+                    height={120}
+                    style={{ height: "100%", width: "100%", objectFit: "cover" }}
+                  />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Details */}
-        <div style={{ padding: "48px 0" }}>
+        <div style={{ padding: "0" }}>
           <div style={{ fontSize: 10, letterSpacing: "0.22em", color: "var(--gold)", textTransform: "uppercase", marginBottom: 12 }}>
             {product.categoryLabel}
           </div>
-          <h1 style={{ fontFamily: "var(--font-display)", fontSize: 38, fontWeight: 400, color: "var(--text)", marginBottom: 6, lineHeight: 1.1 }}>
+          <h1 style={{ fontFamily: "var(--font-display)", fontSize: 38, fontWeight: 400, color: "var(--text)", marginBottom: product.reviewCount > 0 ? 6 : 24, lineHeight: 1.1 }}>
             {product.name}
           </h1>
           
+          {product.reviewCount > 0 && (
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 24 }}>
             <div style={{ display: "flex", color: "var(--gold)" }}>
               {Array.from({ length: 5 }).map((_, i) => (
@@ -240,9 +239,10 @@ export default function ProductDetailClient({ product }: Props) {
               ))}
             </div>
             <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
-              {product.rating.toFixed(1)} ({product.reviewCount} reviews)
+              {product.rating.toFixed(1)} ({product.reviewCount} ulasan)
             </span>
           </div>
+          )}
 
           <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 24, flexWrap: "wrap" }}>
             <div style={{ fontSize: 22, color: "var(--gold)" }}>
@@ -308,11 +308,9 @@ export default function ProductDetailClient({ product }: Props) {
               })}
               
               <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 8 }}>
-                {allSelected && matchedVariant ? (
-                  `Stok ${matchedVariant.stock} pcs`
-                ) : (
-                  "Pilih semua opsi untuk melanjutkan."
-                )}
+                {!allSelected || !matchedVariant
+                  ? "Pilih semua opsi untuk melanjutkan."
+                  : matchedVariant.stock <= 0 && "Pilihan ini sedang habis."}
               </div>
             </div>
           )}
@@ -385,12 +383,12 @@ export default function ProductDetailClient({ product }: Props) {
           </div>
 
           <div style={{ marginTop: 24, fontSize: 12, color: "var(--text-dim)", lineHeight: 1.6, paddingTop: 24, borderTop: "1px solid var(--border)" }}>
-            Free shipping on orders over Rp 200.000 · 30-day returns · Complimentary case included
+            Ongkir dihitung saat checkout · Retur 7 hari
           </div>
 
           <div style={{ display: "flex", gap: 12, marginTop: 24 }}>
             <a
-              href="https://shopee.co.id/juragangrosir"
+              href="https://s.shopee.co.id/7Kzjj28ttD"
               target="_blank"
               rel="noopener noreferrer"
               style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "12px", border: "1px solid var(--border)", color: "var(--text-muted)", textDecoration: "none", fontSize: 13, transition: "all 0.2s" }}
@@ -403,7 +401,7 @@ export default function ProductDetailClient({ product }: Props) {
               Shopee
             </a>
             <a
-              href="https://www.tiktok.com/@juragangrosir"
+              href="https://vt.tiktok.com/ZS9mP5Bjr8nTs-ruBVv/"
               target="_blank"
               rel="noopener noreferrer"
               style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "12px", border: "1px solid var(--border)", color: "var(--text-muted)", textDecoration: "none", fontSize: 13, transition: "all 0.2s" }}
@@ -417,7 +415,11 @@ export default function ProductDetailClient({ product }: Props) {
             </a>
           </div>
         </div>
-        <div style={{ marginTop: 48, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 48 }}>
+      </div>
+
+      {/* Tier table + specs sit full-width below the image/details split so
+          both blocks have room to breathe on desktop. */}
+      <div style={{ marginTop: 64, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(320px, 100%), 1fr))", gap: 48 }}>
           {/* Tier table */}
           <div>
             <h3 style={{ fontSize: 13, fontWeight: 600, marginBottom: 12, color: "var(--text)" }}>Harga grosir bertingkat</h3>
@@ -431,7 +433,7 @@ export default function ProductDetailClient({ product }: Props) {
               </thead>
               <tbody>
                 {(() => {
-                  const firstTierMin = product.priceTiers[0]?.minQty;
+                  const firstTierMin = prices.priceTiers[0]?.minQty;
                   const retailRange =
                     firstTierMin && firstTierMin > 1
                       ? `1–${firstTierMin - 1} pcs`
@@ -442,12 +444,12 @@ export default function ProductDetailClient({ product }: Props) {
                     <tr style={{ borderTop: "1px solid var(--border)" }}>
                       <td style={{ padding: "12px 16px" }}>{retailRange}</td>
                       <td style={{ padding: "12px 16px", textAlign: "right", color: "var(--gold)", fontWeight: 600 }}>
-                        {formatRupiah(product.retailPrice)}
+                        {formatRupiah(prices.retailPrice)}
                       </td>
                     </tr>
                   );
                 })()}
-                {product.priceTiers.map((t) => (
+                {prices.priceTiers.map((t) => (
                   <tr key={t.minQty} style={{ borderTop: "1px solid var(--border)" }}>
                     <td style={{ padding: "12px 16px" }}>
                       {t.maxQty
@@ -459,11 +461,11 @@ export default function ProductDetailClient({ product }: Props) {
                     </td>
                   </tr>
                 ))}
-                {product.resellerPrice && (
+                {prices.resellerPrice && (
                   <tr style={{ borderTop: "1px solid var(--border)", background: "rgba(201,169,110,0.05)" }}>
-                    <td style={{ padding: "12px 16px" }}>Harga reseller</td>
+                    <td style={{ padding: "12px 16px" }}>Harga reseller ({RESELLER_MIN_QTY}+ pcs)</td>
                     <td style={{ padding: "12px 16px", textAlign: "right", color: "var(--gold)", fontWeight: 600 }}>
-                      {formatRupiah(product.resellerPrice)}
+                      {formatRupiah(prices.resellerPrice)}
                     </td>
                   </tr>
                 )}
@@ -488,16 +490,10 @@ export default function ProductDetailClient({ product }: Props) {
             <dt style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 4 }}>Berat</dt>
             <dd style={{ color: "var(--text)", fontWeight: 500 }}>{product.weightGram} g</dd>
           </div>
-          <div>
-            <dt style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 4 }}>Stok Tersedia</dt>
-            <dd style={{ color: "var(--text)", fontWeight: 500 }}>{product.stock} pcs</dd>
           </div>
         </div>
       </div>
     </div>
-
-  </div>
-</div>
   );
 }
 

@@ -14,7 +14,8 @@ export default function AdminPaymentsClient({ pending, history }: { pending: any
     if (action === "approved" && !confirm(`Terima pembayaran ini dan ubah status pesanan ${orderNumber} menjadi PAID?`)) return;
     if (action === "rejected" && !confirm("Tolak bukti transfer ini?")) return;
     setProcessing(id);
-    await processPaymentConfirmation(id, orderNumber, action);
+    const res = await processPaymentConfirmation(id, action);
+    if (res.error) alert(res.error);
     setProcessing(null);
   }
 

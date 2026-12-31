@@ -1,13 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { SlidersHorizontal, X } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import ProductCard from "@/components/products/ProductCard";
-import type { Category, CategorySlug, Gender, Product, Style } from "@/lib/types";
+import type { Category, ProductSummary } from "@/lib/types";
 
 interface Props {
-  products: Product[];
+  products: ProductSummary[];
   categories: Category[];
 }
 
@@ -20,10 +19,6 @@ const SORT_OPTIONS = [
 ] as const;
 
 type SortValue = (typeof SORT_OPTIONS)[number]["value"];
-
-function rupiah(n: number) {
-  return `Rp ${n.toLocaleString("id-ID")}`;
-}
 
 export default function ShopClient({
   products: allProducts,
@@ -62,10 +57,10 @@ export default function ShopClient({
   const cats = ["All", ...categories.map(c => c.slug)];
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg)", paddingTop: 64 }}>
+    <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
       <PageHeader
-        eyebrow="Shop"
-        title="All Eyewear"
+        eyebrow="Ecer dan Grosir"
+        title="Semua Kacamata"
         description="Telusuri seluruh katalog kacamata kami. Gunakan filter untuk menemukan frame favorit Anda."
         breadcrumbs={[{ label: "Belanja" }]}
       />
@@ -104,7 +99,7 @@ export default function ShopClient({
 
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             <span style={{ fontSize: 12, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--text-muted)" }}>
-              {filtered.length} products
+              {filtered.length} produk
             </span>
             <select
               value={sort}
@@ -134,7 +129,7 @@ export default function ShopClient({
         {/* Grid */}
         {filtered.length === 0 ? (
           <div style={{ textAlign: "center", padding: "120px 0", color: "var(--text-dim)" }}>
-            No products found.
+            Produk tidak ditemukan.
           </div>
         ) : (
           <div style={{

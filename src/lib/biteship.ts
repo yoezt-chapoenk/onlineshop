@@ -73,6 +73,7 @@ export interface BiteshipRateItem {
   name: string;
   description?: string;
   value: number;
+  /** Gram per satu barang; Biteship sendiri yang mengalikan dengan quantity. */
   weight: number;
   quantity: number;
   length?: number;
@@ -134,6 +135,9 @@ export async function searchAreas(query: string): Promise<BiteshipArea[]> {
 // Courier rates
 // ---------------------------------------------------------------------------
 
+/** Berat cadangan per barang bila produk belum punya berat. */
+const FALLBACK_ITEM_WEIGHT_G = 100;
+
 /** Couriers enabled for Juragan Grosir. */
 export const ENABLED_COURIERS = "jne,jnt,sentralcargo";
 
@@ -172,7 +176,7 @@ export async function getCourierRates(
       name: item.name,
       description: item.description ?? "",
       value: item.value,
-      weight: item.weight,
+      weight: item.weight > 0 ? item.weight : FALLBACK_ITEM_WEIGHT_G,
       quantity: item.quantity,
       length: item.length ?? 15,
       width: item.width ?? 10,

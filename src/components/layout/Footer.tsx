@@ -35,17 +35,16 @@ export default function Footer() {
               maxWidth: 280,
             }}
           >
-            Handcrafted fashion eyewear. Made in Italy & Japan. Designed for those who see everything.
+            Kacamata fashion, anti radiasi, dan photochromic dengan harga ecer dan grosir.
           </p>
         </div>
         {[
           {
             title: "Shop",
             links: [
-              { label: "Kacamata Optik", href: "/collections/eyeglasses" },
               { label: "Kacamata Hitam", href: "/collections/sunglasses" },
-              { label: "Kacamata Blue Light", href: "/collections/blue-light" },
-              { label: "Aksesoris", href: "/collections/accessories" },
+              { label: "Kacamata Anti Radiasi", href: "/collections/blue-light" },
+              { label: "Kacamata Photochromic", href: "/collections/eyeglasses" },
               { label: "Semua Produk", href: "/shop" },
             ],
           },

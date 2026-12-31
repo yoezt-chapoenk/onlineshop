@@ -1,48 +1,30 @@
 "use server";
 
 import { adminClientOrError } from "@/lib/admin/api";
+import { adjustBalance } from "@/lib/affiliate";
 import { revalidatePath } from "next/cache";
 
 export async function processWithdrawal(id: string, action: "completed" | "rejected") {
-  const ctx = adminClientOrError();
+  const ctx = await adminClientOrError();
   if (!ctx.ok) return { error: "Unauthorized" };
 
-  // Get withdrawal details
-  const { data: withdrawal } = await ctx.supabase
+  if (action !== "completed" && action !== "rejected") return { error: "Aksi tidak valid" };
+
+  // Hanya satu klik yang bisa memproses permintaan pending, sehingga penolakan
+  // tidak mengembalikan saldo dua kali.
+  const { data: withdrawal, error } = await ctx.supabase
     .from("withdrawals")
-    .select("*")
+    .update({ status: action, updated_at: new Date().toISOString() })
     .eq("id", id)
-    .single();
+    .eq("status", "pending")
+    .select("affiliate_id, amount")
+    .maybeSingle<{ affiliate_id: string; amount: number }>();
+  if (error) return { error: error.message };
+  if (!withdrawal) return { error: "Permintaan tidak ditemukan atau sudah diproses." };
 
-  if (!withdrawal || withdrawal.status !== "pending") {
-    return { error: "Invalid withdrawal request" };
-  }
-
-  // Update status
-  const { error: updateErr } = await ctx.supabase
-    .from("withdrawals")
-    .update({ 
-      status: action,
-      updated_at: new Date().toISOString()
-    })
-    .eq("id", id);
-
-  if (updateErr) return { error: updateErr.message };
-
-  // If rejected, refund the balance
   if (action === "rejected") {
-    const { data: user } = await ctx.supabase
-      .from("users")
-      .select("balance")
-      .eq("id", withdrawal.affiliate_id)
-      .single();
-    
-    if (user) {
-      await ctx.supabase
-        .from("users")
-        .update({ balance: user.balance + withdrawal.amount })
-        .eq("id", withdrawal.affiliate_id);
-    }
+    const refunded = await adjustBalance(ctx.supabase, withdrawal.affiliate_id, withdrawal.amount);
+    if (!refunded.ok) return { error: "Penarikan ditolak, tetapi saldo gagal dikembalikan. Periksa saldo affiliate ini." };
   }
 
   revalidatePath("/admin/affiliates");

@@ -1,82 +1,82 @@
 "use server";
 
-import { getServerSupabase } from "@/lib/supabase/server";
+import { z } from "zod";
+import { adjustBalance } from "@/lib/affiliate";
+import { getCurrentUser } from "@/lib/supabase/server";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { revalidatePath } from "next/cache";
 
+const CodeSchema = z.string().regex(/^[A-Z0-9]{3,15}$/);
+
+// Server Action bisa dipanggil langsung tanpa form, jadi batas yang sama
+// dengan form wajib diperiksa lagi di sini.
+const WithdrawalSchema = z.object({
+  amount: z.number().int().min(50_000).max(2_000_000_000),
+  bankName: z.string().trim().min(1).max(80),
+  accountName: z.string().trim().min(1).max(160),
+  accountNumber: z.string().trim().min(1).max(40),
+});
+
 export async function generateAffiliateCode(code: string) {
-  const supabase = await getServerSupabase();
-  if (!supabase) return { error: "Database not configured" };
+  const { authUser } = await getCurrentUser();
+  if (!authUser) return { error: "Silakan masuk terlebih dahulu." };
 
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) return { error: "Not logged in" };
+  const parsed = CodeSchema.safeParse(code);
+  if (!parsed.success) return { error: "Kode harus 3–15 huruf atau angka." };
 
-  // Check if code is taken
-  const { data: existing } = await supabase
+  const admin = getAdminClient();
+  if (!admin) return { error: "Layanan belum dikonfigurasi." };
+
+  const { error } = await admin
     .from("users")
-    .select("id")
-    .eq("affiliate_code", code)
-    .maybeSingle();
-
-  if (existing) {
-    return { error: "Kode sudah digunakan oleh agen lain. Silakan pilih kode lain." };
+    .update({ affiliate_code: parsed.data })
+    .eq("id", authUser.id);
+  if (error) {
+    return {
+      error:
+        error.code === "23505"
+          ? "Kode sudah digunakan oleh agen lain. Silakan pilih kode lain."
+          : "Gagal membuat kode. Silakan coba lagi.",
+    };
   }
-
-  const adminClient = getAdminClient();
-  if (!adminClient) return { error: "Admin client not configured" };
-
-  const { error } = await adminClient
-    .from("users")
-    .update({ affiliate_code: code })
-    .eq("id", session.user.id);
-
-  if (error) return { error: error.message };
 
   revalidatePath("/account/affiliate");
   return { success: true };
 }
 
 export async function requestWithdrawal(amount: number, bankName: string, accountName: string, accountNumber: string) {
-  const supabase = await getServerSupabase();
-  if (!supabase) return { error: "Database not configured" };
+  const { authUser } = await getCurrentUser();
+  if (!authUser) return { error: "Silakan masuk terlebih dahulu." };
 
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) return { error: "Not logged in" };
-
-  // Re-check balance securely
-  const { data: profile } = await supabase
-    .from("users")
-    .select("balance")
-    .eq("id", session.user.id)
-    .single();
-
-  if (!profile || profile.balance < amount) {
-    return { error: "Saldo tidak mencukupi" };
+  const parsed = WithdrawalSchema.safeParse({ amount, bankName, accountName, accountNumber });
+  if (!parsed.success) {
+    return { error: "Data penarikan tidak valid. Minimal penarikan adalah Rp 50.000." };
   }
 
-  const adminClient = getAdminClient();
-  if (!adminClient) return { error: "Admin client not configured" };
+  const admin = getAdminClient();
+  if (!admin) return { error: "Layanan belum dikonfigurasi." };
 
-  // Insert withdrawal
-  const { error: insertError } = await adminClient
-    .from("withdrawals")
-    .insert({
-      affiliate_id: session.user.id,
-      amount,
-      bank_name: bankName,
-      account_name: accountName,
-      account_number: accountNumber,
-    });
+  // Saldo dipotong dulu agar dua permintaan bersamaan tidak memakai saldo yang sama.
+  const deducted = await adjustBalance(admin, authUser.id, -parsed.data.amount);
+  if (!deducted.ok) {
+    return {
+      error: deducted.reason === "insufficient" ? "Saldo tidak mencukupi" : "Penarikan gagal. Silakan coba lagi.",
+    };
+  }
 
-  if (insertError) return { error: insertError.message };
-
-  // Deduct balance
-  const { error: updateError } = await adminClient
-    .from("users")
-    .update({ balance: profile.balance - amount })
-    .eq("id", session.user.id);
-
-  if (updateError) return { error: updateError.message };
+  const { error: insertError } = await admin.from("withdrawals").insert({
+    affiliate_id: authUser.id,
+    amount: parsed.data.amount,
+    bank_name: parsed.data.bankName,
+    account_name: parsed.data.accountName,
+    account_number: parsed.data.accountNumber,
+  });
+  if (insertError) {
+    console.error("[affiliate] gagal menyimpan penarikan:", insertError.message);
+    const restored = await adjustBalance(admin, authUser.id, parsed.data.amount);
+    if (!restored.ok) console.error("[affiliate] saldo gagal dikembalikan untuk", authUser.id, parsed.data.amount);
+    return { error: "Penarikan gagal. Silakan coba lagi." };
+  }
 
   revalidatePath("/account/affiliate");
   return { success: true };

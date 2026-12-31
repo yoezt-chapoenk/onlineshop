@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { adminClientOrError } from "@/lib/admin/api";
+import { revalidateCatalog } from "@/lib/admin/revalidate";
 import { ProductSchema, productToRow } from "./_shared";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const ctx = adminClientOrError();
+  const ctx = await adminClientOrError();
   if (!ctx.ok) return ctx.response;
   const { data, error } = await ctx.supabase
     .from("products")
@@ -18,7 +19,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const ctx = adminClientOrError();
+  const ctx = await adminClientOrError();
   if (!ctx.ok) return ctx.response;
   const body = await request.json().catch(() => null);
   const parsed = ProductSchema.safeParse(body);
@@ -71,5 +72,6 @@ export async function POST(request: Request) {
   if (varErr) {
     return NextResponse.json({ error: varErr.message }, { status: 500 });
   }
+  revalidateCatalog(parsed.data.slug);
   return NextResponse.json({ product: data });
 }

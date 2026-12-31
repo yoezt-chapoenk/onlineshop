@@ -1,4 +1,4 @@
-import { getAdminClient } from "@/lib/supabase/admin";
+import { getVerifiedAdminClient } from "@/lib/admin/api";
 import SettingsForm, { type Settings, type BankAccount } from "./SettingsForm";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +22,7 @@ const EMPTY: Settings = {
 };
 
 export default async function AdminSettingsPage() {
-  const supabase = getAdminClient();
+  const supabase = await getVerifiedAdminClient();
   let configured = false;
   let settings: Settings = EMPTY;
   if (supabase) {

@@ -3,6 +3,7 @@ import LegalPage from "@/components/legal/LegalPage";
 
 export const metadata: Metadata = {
   title: "Syarat & Ketentuan",
+  alternates: { canonical: "/legal/terms" },
 };
 
 export default function TermsPage() {
@@ -27,7 +28,7 @@ export default function TermsPage() {
         {
           heading: "3. Harga & pesanan",
           body: [
-            "Harga retail berlaku secara default. Harga grosir bertingkat berlaku otomatis saat jumlah minimum tercapai. Harga reseller hanya untuk akun reseller yang sudah disetujui.",
+            "Harga retail berlaku secara default. Harga grosir bertingkat berlaku otomatis saat jumlah minimum tercapai. Harga reseller hanya untuk akun reseller yang sudah disetujui, mulai 6 pcs per produk dan warna.",
             "Total pesanan dihitung ulang di sisi server sebelum pembayaran dibuat. Kami berhak membatalkan pesanan dengan kesalahan harga sebelum konfirmasi pembayaran.",
           ],
         },

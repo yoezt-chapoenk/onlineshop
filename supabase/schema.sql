@@ -535,7 +535,7 @@ insert into public.products (
   145000, null, 105000,
   6, 84, 60,
   true, true, false,
-  4.8, 132, '{"#01083c","#1a225a"}', 'black', 'clear', '[{"label":"Frame Material","value":"Italian acetate"},{"label":"Hinge","value":"Spring-hinge"},{"label":"Lens Width","value":"52 mm"},{"label":"Bridge","value":"20 mm"},{"label":"Temple","value":"145 mm"}]'::jsonb
+  0, 0, '{"#01083c","#1a225a"}', 'black', 'clear', '[{"label":"Frame Material","value":"Italian acetate"},{"label":"Hinge","value":"Spring-hinge"},{"label":"Lens Width","value":"52 mm"},{"label":"Bridge","value":"20 mm"},{"label":"Temple","value":"145 mm"}]'::jsonb
 ) on conflict (slug) do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 6, 11, 125000, 'Wholesale tier 1 (6–11 pcs)' from public.products where slug = 'jg-classic-black' on conflict do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 12, null, 110000, 'Wholesale tier 2 (12+ pcs)' from public.products where slug = 'jg-classic-black' on conflict do nothing;
@@ -552,7 +552,7 @@ insert into public.products (
   165000, null, 119000,
   6, 56, 45,
   true, false, true,
-  4.7, 88, '{"#1a225a","#2a3470"}', 'gold', 'clear', '[{"label":"Frame Material","value":"Brushed metal"},{"label":"Hinge","value":"Standard"},{"label":"Lens Width","value":"49 mm"},{"label":"Bridge","value":"21 mm"},{"label":"Temple","value":"145 mm"}]'::jsonb
+  0, 0, '{"#1a225a","#2a3470"}', 'gold', 'clear', '[{"label":"Frame Material","value":"Brushed metal"},{"label":"Hinge","value":"Standard"},{"label":"Lens Width","value":"49 mm"},{"label":"Bridge","value":"21 mm"},{"label":"Temple","value":"145 mm"}]'::jsonb
 ) on conflict (slug) do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 6, 11, 142000, 'Wholesale tier 1 (6–11 pcs)' from public.products where slug = 'jg-round-gold' on conflict do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 12, null, 125000, 'Wholesale tier 2 (12+ pcs)' from public.products where slug = 'jg-round-gold' on conflict do nothing;
@@ -569,7 +569,7 @@ insert into public.products (
   185000, null, 135000,
   6, 42, 55,
   true, true, false,
-  4.9, 214, '{"#01083c","#2a6df0"}', 'black', 'green', '[{"label":"Lens Type","value":"Polarized, UV400"},{"label":"Frame Material","value":"Aviation-grade metal"},{"label":"Lens Width","value":"58 mm"},{"label":"Bridge","value":"14 mm"},{"label":"Temple","value":"140 mm"}]'::jsonb
+  0, 0, '{"#01083c","#2a6df0"}', 'black', 'green', '[{"label":"Lens Type","value":"Polarized, UV400"},{"label":"Frame Material","value":"Aviation-grade metal"},{"label":"Lens Width","value":"58 mm"},{"label":"Bridge","value":"14 mm"},{"label":"Temple","value":"140 mm"}]'::jsonb
 ) on conflict (slug) do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 6, 11, 162000, 'Wholesale tier 1 (6–11 pcs)' from public.products where slug = 'jg-aviator-elite' on conflict do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 12, null, 145000, 'Wholesale tier 2 (12+ pcs)' from public.products where slug = 'jg-aviator-elite' on conflict do nothing;
@@ -586,7 +586,7 @@ insert into public.products (
   155000, null, 112000,
   6, 71, 58,
   true, false, true,
-  4.6, 95, '{"#060c3f","#1a225a"}', 'tortoise', 'clear', '[{"label":"Frame Material","value":"Acetate + metal brow"},{"label":"Hinge","value":"Spring-hinge"},{"label":"Lens Width","value":"51 mm"},{"label":"Bridge","value":"21 mm"},{"label":"Temple","value":"145 mm"}]'::jsonb
+  0, 0, '{"#060c3f","#1a225a"}', 'tortoise', 'clear', '[{"label":"Frame Material","value":"Acetate + metal brow"},{"label":"Hinge","value":"Spring-hinge"},{"label":"Lens Width","value":"51 mm"},{"label":"Bridge","value":"21 mm"},{"label":"Temple","value":"145 mm"}]'::jsonb
 ) on conflict (slug) do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 6, 11, 134000, 'Wholesale tier 1 (6–11 pcs)' from public.products where slug = 'jg-tortoise-brown' on conflict do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 12, null, 119000, 'Wholesale tier 2 (12+ pcs)' from public.products where slug = 'jg-tortoise-brown' on conflict do nothing;
@@ -603,7 +603,7 @@ insert into public.products (
   175000, 149000, 122000,
   6, 120, 25,
   false, true, true,
-  4.7, 168, '{"#01083c","#2a6df0"}', 'navy', 'amber', '[{"label":"Frame Material","value":"TR-90 thermoplastic"},{"label":"Lens Filter","value":"Up to 40% HEV blue light"},{"label":"Lens Width","value":"53 mm"},{"label":"Bridge","value":"18 mm"},{"label":"Temple","value":"145 mm"}]'::jsonb
+  0, 0, '{"#01083c","#2a6df0"}', 'navy', 'amber', '[{"label":"Frame Material","value":"TR-90 thermoplastic"},{"label":"Lens Filter","value":"Up to 40% HEV blue light"},{"label":"Lens Width","value":"53 mm"},{"label":"Bridge","value":"18 mm"},{"label":"Temple","value":"145 mm"}]'::jsonb
 ) on conflict (slug) do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 6, 11, 149000, 'Wholesale tier 1 (6–11 pcs)' from public.products where slug = 'jg-bluelight-pro' on conflict do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 12, null, 132000, 'Wholesale tier 2 (12+ pcs)' from public.products where slug = 'jg-bluelight-pro' on conflict do nothing;
@@ -620,7 +620,7 @@ insert into public.products (
   169000, null, 122000,
   6, 38, 50,
   false, false, true,
-  4.6, 47, '{"#7cabff","#1a225a"}', 'rose', 'clear', '[{"label":"Frame Material","value":"Italian acetate"},{"label":"Lens Width","value":"52 mm"},{"label":"Bridge","value":"18 mm"},{"label":"Temple","value":"140 mm"}]'::jsonb
+  0, 0, '{"#7cabff","#1a225a"}', 'rose', 'clear', '[{"label":"Frame Material","value":"Italian acetate"},{"label":"Lens Width","value":"52 mm"},{"label":"Bridge","value":"18 mm"},{"label":"Temple","value":"140 mm"}]'::jsonb
 ) on conflict (slug) do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 6, 11, 145000, 'Wholesale tier 1 (6–11 pcs)' from public.products where slug = 'jg-cateye-rose' on conflict do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 12, null, 129000, 'Wholesale tier 2 (12+ pcs)' from public.products where slug = 'jg-cateye-rose' on conflict do nothing;
@@ -637,7 +637,7 @@ insert into public.products (
   159000, null, 115000,
   6, 64, 30,
   false, true, false,
-  4.5, 73, '{"#2a3470","#01083c"}', 'olive', 'smoke', '[{"label":"Frame Material","value":"Polycarbonate"},{"label":"Lens Type","value":"UV400, anti-scratch"},{"label":"Lens Width","value":"62 mm"},{"label":"Bridge","value":"12 mm"},{"label":"Temple","value":"135 mm"}]'::jsonb
+  0, 0, '{"#2a3470","#01083c"}', 'olive', 'smoke', '[{"label":"Frame Material","value":"Polycarbonate"},{"label":"Lens Type","value":"UV400, anti-scratch"},{"label":"Lens Width","value":"62 mm"},{"label":"Bridge","value":"12 mm"},{"label":"Temple","value":"135 mm"}]'::jsonb
 ) on conflict (slug) do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 6, 11, 138000, 'Wholesale tier 1 (6–11 pcs)' from public.products where slug = 'jg-sport-runner' on conflict do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 12, null, 122000, 'Wholesale tier 2 (12+ pcs)' from public.products where slug = 'jg-sport-runner' on conflict do nothing;
@@ -654,7 +654,7 @@ insert into public.products (
   199000, null, 145000,
   6, 28, 53,
   false, false, true,
-  4.8, 36, '{"#aab2cf","#495489"}', 'silver', 'mirror', '[{"label":"Lens Type","value":"Mirror coated, UV400"},{"label":"Frame Material","value":"Stainless steel"},{"label":"Lens Width","value":"60 mm"},{"label":"Bridge","value":"14 mm"},{"label":"Temple","value":"140 mm"}]'::jsonb
+  0, 0, '{"#aab2cf","#495489"}', 'silver', 'mirror', '[{"label":"Lens Type","value":"Mirror coated, UV400"},{"label":"Frame Material","value":"Stainless steel"},{"label":"Lens Width","value":"60 mm"},{"label":"Bridge","value":"14 mm"},{"label":"Temple","value":"140 mm"}]'::jsonb
 ) on conflict (slug) do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 6, 11, 172000, 'Wholesale tier 1 (6–11 pcs)' from public.products where slug = 'jg-mirror-silver' on conflict do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 12, null, 155000, 'Wholesale tier 2 (12+ pcs)' from public.products where slug = 'jg-mirror-silver' on conflict do nothing;
@@ -671,7 +671,7 @@ insert into public.products (
   125000, null, 89000,
   6, 92, 18,
   false, false, false,
-  4.7, 51, '{"#1a225a","#7cabff"}', 'navy', 'amber', '[{"label":"Frame Material","value":"TR-90 thermoplastic"},{"label":"Recommended Age","value":"6–12 years"},{"label":"Lens Width","value":"44 mm"},{"label":"Bridge","value":"16 mm"},{"label":"Temple","value":"120 mm"}]'::jsonb
+  0, 0, '{"#1a225a","#7cabff"}', 'navy', 'amber', '[{"label":"Frame Material","value":"TR-90 thermoplastic"},{"label":"Recommended Age","value":"6–12 years"},{"label":"Lens Width","value":"44 mm"},{"label":"Bridge","value":"16 mm"},{"label":"Temple","value":"120 mm"}]'::jsonb
 ) on conflict (slug) do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 6, 11, 108000, 'Wholesale tier 1 (6–11 pcs)' from public.products where slug = 'jg-kid-buddy' on conflict do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 12, null, 95000, 'Wholesale tier 2 (12+ pcs)' from public.products where slug = 'jg-kid-buddy' on conflict do nothing;
@@ -688,7 +688,7 @@ insert into public.products (
   285000, null, 215000,
   6, 22, 14,
   false, false, true,
-  4.9, 41, '{"#1a225a","#01083c"}', 'silver', 'clear', '[{"label":"Frame Material","value":"Beta-titanium"},{"label":"Hinge","value":"Japanese spring-hinge"},{"label":"Lens Width","value":"54 mm"},{"label":"Bridge","value":"18 mm"},{"label":"Temple","value":"145 mm"}]'::jsonb
+  0, 0, '{"#1a225a","#01083c"}', 'silver', 'clear', '[{"label":"Frame Material","value":"Beta-titanium"},{"label":"Hinge","value":"Japanese spring-hinge"},{"label":"Lens Width","value":"54 mm"},{"label":"Bridge","value":"18 mm"},{"label":"Temple","value":"145 mm"}]'::jsonb
 ) on conflict (slug) do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 6, 11, 248000, 'Wholesale tier 1 (6–11 pcs)' from public.products where slug = 'jg-premium-titanium' on conflict do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 12, null, 225000, 'Wholesale tier 2 (12+ pcs)' from public.products where slug = 'jg-premium-titanium' on conflict do nothing;
@@ -705,7 +705,7 @@ insert into public.products (
   65000, null, 42000,
   6, 240, 90,
   false, true, false,
-  4.8, 312, '{"#01083c","#2a3470"}', 'black', null, '[{"label":"Material","value":"Vegan leather, hard shell"},{"label":"Closure","value":"Magnetic snap"},{"label":"Includes","value":"Microfiber cleaning cloth"}]'::jsonb
+  0, 0, '{"#01083c","#2a3470"}', 'black', null, '[{"label":"Material","value":"Vegan leather, hard shell"},{"label":"Closure","value":"Magnetic snap"},{"label":"Includes","value":"Microfiber cleaning cloth"}]'::jsonb
 ) on conflict (slug) do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 6, 11, 55000, 'Wholesale tier 1 (6–11 pcs)' from public.products where slug = 'jg-leather-case' on conflict do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 12, null, 48000, 'Wholesale tier 2 (12+ pcs)' from public.products where slug = 'jg-leather-case' on conflict do nothing;
@@ -722,7 +722,7 @@ insert into public.products (
   35000, null, 22000,
   6, 410, 80,
   false, false, false,
-  4.6, 218, '{"#aab2cf"}', 'silver', null, '[{"label":"Includes","value":"30ml spray + 2 microfiber cloths"},{"label":"Coatings","value":"Safe for AR, BL, and mirror lenses"}]'::jsonb
+  0, 0, '{"#aab2cf"}', 'silver', null, '[{"label":"Includes","value":"30ml spray + 2 microfiber cloths"},{"label":"Coatings","value":"Safe for AR, BL, and mirror lenses"}]'::jsonb
 ) on conflict (slug) do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 6, 11, 30000, 'Wholesale tier 1 (6–11 pcs)' from public.products where slug = 'jg-cleaning-kit' on conflict do nothing;
 insert into public.product_price_tiers (product_id, min_qty, max_qty, unit_price, label) select id, 12, null, 26000, 'Wholesale tier 2 (12+ pcs)' from public.products where slug = 'jg-cleaning-kit' on conflict do nothing;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getAdminClient } from "@/lib/supabase/admin";
+import { getVerifiedAdminClient } from "@/lib/admin/api";
 import ProductForm, { type ProductFormValues } from "../ProductForm";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +35,7 @@ const EMPTY: ProductFormValues = {
 };
 
 export default async function NewProductPage() {
-  const supabase = getAdminClient();
+  const supabase = await getVerifiedAdminClient();
   let categories: { slug: string; name: string }[] = [];
   if (supabase) {
     const { data } = await supabase

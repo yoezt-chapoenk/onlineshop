@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { isValidAdminAuth } from "@/lib/admin/basic-auth";
 
 export function proxy(request: NextRequest) {
   const url = request.nextUrl;
@@ -30,24 +31,8 @@ export function proxy(request: NextRequest) {
       );
     }
 
-    const header = request.headers.get("authorization") ?? "";
-    if (header.startsWith("Basic ")) {
-      let decoded: string | null = null;
-      try {
-        decoded = atob(header.slice(6));
-      } catch {
-        decoded = null;
-      }
-      if (decoded !== null) {
-        const idx = decoded.indexOf(":");
-        if (idx >= 0) {
-          const u = decoded.slice(0, idx);
-          const p = decoded.slice(idx + 1);
-          if (u === user && p === pass) {
-            return NextResponse.next();
-          }
-        }
-      }
+    if (isValidAdminAuth(request.headers.get("authorization"))) {
+      return NextResponse.next();
     }
 
     return new NextResponse("Authentication required", {
@@ -63,6 +48,9 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    // Admin selalu dijaga, termasuk alamat yang memuat ekstensi file (.png, .js).
+    '/admin/:path*',
+    '/api/admin/:path*',
     // Apply to all paths except static assets
     '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
   ],

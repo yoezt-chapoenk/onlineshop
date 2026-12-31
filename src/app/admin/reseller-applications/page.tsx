@@ -1,10 +1,10 @@
-import { getAdminClient } from "@/lib/supabase/admin";
+import { getVerifiedAdminClient } from "@/lib/admin/api";
 import ResellerAppsClient, { type Application } from "./ResellerAppsClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminResellerAppsPage() {
-  const supabase = getAdminClient();
+  const supabase = await getVerifiedAdminClient();
   let configured = false;
   let apps: Application[] = [];
   if (supabase) {

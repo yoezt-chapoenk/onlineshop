@@ -73,7 +73,7 @@ export default function ContactForm() {
       aria-label="Form kontak"
     >
       <h2 style={{ fontSize: 24, fontWeight: 400, fontFamily: "var(--font-display)", color: "var(--text)" }}>Kirim pesan ke kami</h2>
-      <div style={{ marginTop: 32, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+      <div className="grid grid-cols-1 sm:grid-cols-2" style={{ marginTop: 32, gap: 16 }}>
         <div>
           <label style={{ fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--text-dim)", marginBottom: 8, display: "block" }} htmlFor="contact_name">Nama</label>
           <input id="contact_name" name="name" required style={{ width: "100%", background: "var(--bg)", border: "1px solid var(--border)", color: "var(--text)", padding: "12px 16px", outline: "none", fontSize: 14, fontFamily: "var(--font-sans)" }} placeholder="Nama Anda" />

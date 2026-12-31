@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Jadi Reseller",
   description:
     "Daftarkan diri menjadi reseller resmi Juragan Grosir — nikmati harga khusus, prioritas stok, dan dukungan khusus.",
+  alternates: { canonical: "/wholesale" },
 };
 
 const PERKS = [
@@ -42,7 +43,7 @@ export default function WholesalePage() {
         breadcrumbs={[{ label: "Grosir" }]}
       />
 
-      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "64px 24px", display: "grid", gridTemplateColumns: "1fr minmax(0, 460px)", gap: 48, width: "100%" }}>
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,460px)]" style={{ maxWidth: 1200, margin: "0 auto", padding: "64px 24px", gap: 48, width: "100%" }}>
         <div>
           <h2 style={{ fontSize: 24, fontWeight: 400, fontFamily: "var(--font-display)", color: "var(--text)" }}>Kenapa bermitra dengan kami</h2>
           <ul style={{ marginTop: 24, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16, listStyle: "none", padding: 0 }}>
@@ -81,7 +82,7 @@ export default function WholesalePage() {
                 {
                   step: "03",
                   title: "Disetujui & mulai memesan",
-                  desc: "Harga reseller otomatis berlaku di setiap pesanan dari akun Anda.",
+                  desc: "Harga reseller otomatis berlaku mulai 6 pcs per produk dan warna dari akun Anda.",
                 },
               ].map((s) => (
                 <li key={s.step} style={{ display: "flex", gap: 16 }}>

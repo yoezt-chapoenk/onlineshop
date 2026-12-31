@@ -73,15 +73,24 @@ export default function CheckoutPage() {
     : null;
 
   // Payment
-  const [paymentId, setPaymentId] = useState<string>(PAYMENT_METHODS[0].id);
+  const [paymentId, setPaymentId] = useState<string | null>(null);
+
+  // Coupon
+  const [couponCode, setCouponCode] = useState("");
 
   // Dynamic payment config from admin settings
-  const [paymentConfig, setPaymentConfig] = useState<PaymentConfig>({ banks: [], qrisUrl: null });
+  const [paymentConfig, setPaymentConfig] = useState<PaymentConfig | null>(null);
+  const availableMethods = PAYMENT_METHODS.filter((m) =>
+    m.id === "qris" ? Boolean(paymentConfig?.qrisUrl) : (paymentConfig?.banks.length ?? 0) > 0,
+  );
+  const activePaymentId = availableMethods.some((m) => m.id === paymentId)
+    ? paymentId
+    : (availableMethods[0]?.id ?? null);
   useEffect(() => {
     fetch("/api/payment-config")
       .then((r) => r.json())
       .then((d: PaymentConfig) => setPaymentConfig(d))
-      .catch(() => {});
+      .catch(() => setPaymentConfig({ banks: [], qrisUrl: null }));
       
     // Fetch saved address
     getSavedAddress().then(addr => {
@@ -197,6 +206,10 @@ export default function CheckoutPage() {
       setError("Pilih metode pengiriman terlebih dahulu.");
       return;
     }
+    if (!activePaymentId) {
+      setError("Metode pembayaran belum tersedia. Silakan hubungi kami lewat WhatsApp.");
+      return;
+    }
     const form = e.currentTarget;
     const data = new FormData(form);
     setError(null);
@@ -251,7 +264,8 @@ export default function CheckoutPage() {
             courierServiceCode: selectedRate.courierServiceCode,
             destinationPostalCode: selectedArea.postalCode,
           },
-          paymentMethod: paymentId,
+          paymentMethod: activePaymentId,
+          couponCode: couponCode.trim() || undefined,
           items: items.map((it) => ({
             productId: it.productId,
             variantId: it.variantId,
@@ -286,8 +300,8 @@ export default function CheckoutPage() {
               `${selectedRate.courierName} ${selectedRate.courierServiceName}`,
             payment:
               PAYMENT_METHODS.find(
-                (p) => p.id === (body.paymentMethod ?? paymentId),
-              )?.label ?? paymentId,
+                (p) => p.id === (body.paymentMethod ?? activePaymentId),
+              )?.label ?? activePaymentId,
             itemCount: body.itemCount ?? totals.itemCount,
           }),
         );
@@ -296,7 +310,7 @@ export default function CheckoutPage() {
       setOrderResult({
         orderNumber: body.orderNumber,
         total: body.total ?? grandTotal,
-        paymentMethod: body.paymentMethod ?? paymentId,
+        paymentMethod: body.paymentMethod ?? activePaymentId,
       });
       setShowPaymentModal(true);
       setSubmitting(false);
@@ -325,7 +339,8 @@ export default function CheckoutPage() {
 
       <form
         onSubmit={handleSubmit}
-        style={{ maxWidth: 1200, margin: "0 auto", padding: "64px 24px", display: "grid", gridTemplateColumns: "1fr 380px", gap: 32 }}
+        className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px]"
+        style={{ maxWidth: 1200, margin: "0 auto", padding: "64px 24px", gap: 32 }}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
           {/* Saved Address Card OR Manual Input Forms */}
@@ -382,7 +397,7 @@ export default function CheckoutPage() {
               {/* Customer Info */}
               <section style={{ background: "var(--surface)", border: "1px solid var(--border)", padding: 32 }}>
                 <h2 style={{ fontSize: 16, fontWeight: 600, color: "var(--text)" }}>Informasi Pelanggan</h2>
-                <div style={{ marginTop: 24, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+                <div className="grid grid-cols-1 sm:grid-cols-2" style={{ marginTop: 24, gap: 16 }}>
                   <div>
                     <label style={{ fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--text-dim)", marginBottom: 8, display: "block" }} htmlFor="full_name">
                       Nama lengkap
@@ -479,12 +494,43 @@ export default function CheckoutPage() {
             </>
           )}
 
+          {/* Coupon */}
+          <section style={{ background: "var(--surface)", border: "1px solid var(--border)", padding: 32 }}>
+            <h2 style={{ fontSize: 16, fontWeight: 600, color: "var(--text)" }}>Kode Kupon</h2>
+            <p style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 8 }}>
+              Punya kode promo? Masukkan di sini — diskon akan dihitung saat order dikirim.
+            </p>
+            <div style={{ marginTop: 16, display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <input
+                type="text"
+                value={couponCode}
+                onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                placeholder="SUMMER20"
+                style={{
+                  flex: 1,
+                  minWidth: 180,
+                  background: "var(--bg)",
+                  border: "1px solid var(--border)",
+                  color: "var(--text)",
+                  padding: "12px 16px",
+                  outline: "none",
+                  fontSize: 14,
+                  fontFamily: "monospace",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.05em",
+                }}
+                disabled={submitting}
+              />
+            </div>
+          </section>
+
           {/* Shipping Method — live rates */}
           <section style={{ background: "var(--surface)", border: "1px solid var(--border)", padding: 32 }}>
             <h2 style={{ fontSize: 16, fontWeight: 600, color: "var(--text)" }}>Metode Pengiriman</h2>
             <p style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 8 }}>
-              Tarif kurir real-time dari Biteship berdasarkan tujuan dan total
-              berat ({(totals.weightGram / 1000).toFixed(2)} kg).
+              {totals.weightGram > 0
+                ? `Tarif kurir berdasarkan tujuan dan total berat (${(totals.weightGram / 1000).toFixed(2)} kg).`
+                : "Tarif kurir berdasarkan tujuan pengiriman."}
             </p>
             <div style={{ marginTop: 24 }}>
               <ShippingRates
@@ -504,8 +550,8 @@ export default function CheckoutPage() {
               Pemrosesan pembayaran aman.
             </p>
             <ul style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 10, listStyle: "none", padding: 0 }}>
-              {PAYMENT_METHODS.map((m) => {
-                const selected = paymentId === m.id;
+              {availableMethods.map((m) => {
+                const selected = activePaymentId === m.id;
                 return (
                   <li key={m.id}>
                     <label
@@ -543,6 +589,13 @@ export default function CheckoutPage() {
                 );
               })}
             </ul>
+            {availableMethods.length === 0 && (
+              <p style={{ fontSize: 13, color: "var(--text-muted)" }}>
+                {paymentConfig
+                  ? "Metode pembayaran belum tersedia. Silakan hubungi kami lewat WhatsApp."
+                  : "Memuat metode pembayaran…"}
+              </p>
+            )}
           </section>
         </div>
 
@@ -608,7 +661,7 @@ export default function CheckoutPage() {
           )}
           <button
             type="submit"
-            disabled={submitting || !selectedRate || !selectedArea}
+            disabled={submitting || !selectedRate || !selectedArea || !activePaymentId}
             className="btn btn-primary"
             style={{ width: "100%", marginTop: 32, display: "flex", justifyContent: "center", gap: 8 }}
           >
@@ -631,8 +684,8 @@ export default function CheckoutPage() {
           orderNumber={orderResult.orderNumber}
           total={orderResult.total}
           paymentMethod={orderResult.paymentMethod}
-          banks={paymentConfig.banks}
-          qrisUrl={paymentConfig.qrisUrl}
+          banks={paymentConfig?.banks ?? []}
+          qrisUrl={paymentConfig?.qrisUrl ?? null}
           onConfirm={handlePaymentConfirm}
         />
       )}

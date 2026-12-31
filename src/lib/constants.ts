@@ -1,5 +1,5 @@
 export const SITE_NAME = "Juragan Grosir";
-export const SITE_TAGLINE = "Kacamata Premium dan Grosir";
+export const SITE_TAGLINE = "Grosir Kacamata Murah, Bisa Ecer";
 // Read from NEXT_PUBLIC_SITE_URL so production sitemap, robots.txt,
 // metadataBase OG-image URLs, and WhatsApp product share links all
 // point to the real domain. Falls back to the example placeholder
@@ -8,6 +8,11 @@ export const SITE_TAGLINE = "Kacamata Premium dan Grosir";
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://juragangrosir.example.com"
 ).replace(/\/$/, "");
+
+// Host yang dipakai untuk canonical, sitemap, robots, dan JSON-LD. Sengaja
+// tidak dibaca dari NEXT_PUBLIC_SITE_URL: apex dialihkan ke www, sedangkan env
+// itu juga dipakai untuk link auth Supabase.
+export const CANONICAL_URL = "https://www.juragangrosir.com";
 
 // Customer support — used by the floating WhatsApp button and contact CTAs.
 // In production this should come from admin site_settings.
@@ -27,3 +32,6 @@ export function whatsappLink(message: string) {
   const text = encodeURIComponent(message);
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
 }
+
+/** Photos from this host go through the Next.js image optimizer. */
+export const OPTIMIZED_IMAGE_PREFIX = "https://img.juragangrosir.com/";

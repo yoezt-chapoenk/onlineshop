@@ -20,10 +20,16 @@ const EXT: Record<string, string> = {
   "image/gif": "gif",
 };
 
+/**
+ * Optional fixed location used by the folder import, so that a photo lands on
+ * the exact address written in the spreadsheet: `products/<folder>/<name>.<ext>`.
+ */
+const IMPORT_PATH = /^products\/[a-z0-9-]+\/[a-z0-9-]+\.(jpe?g|png|webp|gif)$/;
+
 export async function POST(request: Request) {
   // Reuse the admin auth gate so only HTTP-Basic-authed admins can
   // hit this route (uploads cost money once R2 is wired up).
-  const ctx = adminClientOrError();
+  const ctx = await adminClientOrError();
   if (!ctx.ok) return ctx.response;
 
   const r2 = getR2Config();
@@ -55,10 +61,18 @@ export async function POST(request: Request) {
     );
   }
 
+  const path = form?.get("path");
+  if (path != null && (typeof path !== "string" || !IMPORT_PATH.test(path))) {
+    return NextResponse.json(
+      { error: "Lokasi foto tidak valid. Contoh: products/e75/utama.webp" },
+      { status: 400 },
+    );
+  }
+
   // Random object key; keep extension for friendly URL + correct
   // Content-Type when served via the R2 public domain.
   const ext = EXT[file.type];
-  const key = `products/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+  const key = path ?? `products/${Date.now()}-${crypto.randomUUID()}.${ext}`;
   const buffer = Buffer.from(await file.arrayBuffer());
 
   try {
@@ -68,10 +82,11 @@ export async function POST(request: Request) {
         Key: key,
         Body: buffer,
         ContentType: file.type,
-        // Aggressive cache header: object keys are random, so a
-        // re-upload always gets a new url and the cached copy can
-        // safely live forever.
-        CacheControl: "public, max-age=31536000, immutable",
+        // Random keys never change content, so the cached copy can live
+        // forever. A fixed path can be replaced by a later import.
+        CacheControl: path
+          ? "public, max-age=86400"
+          : "public, max-age=31536000, immutable",
       }),
     );
   } catch (err) {

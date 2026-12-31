@@ -17,7 +17,11 @@
   --gold-dim: #3d6a9e;
   --text: #e8eef8;
   --text-muted: #7a90b0;
-  --text-dim: #3a4d6a;
+  --text-dim: #6f84a4;
+  --frame-black: #7f8da6;
+  --frame-dark: #62718b;
+  --frame-tortoise: #96704f;
+  --frame-silver: #e8ddd0;
   --nav-bg: rgba(8,12,20,0.92);
   --hero-bg-start: #0d1a30;
   --hero-bg-end: #080c14;
@@ -27,6 +31,23 @@
   --overlay-md: rgba(8,12,20,0.7);
   --overlay-lg: rgba(8,12,20,0.88);
   --scrolled-border: rgba(126,179,232,0.12);
+
+  /* Legacy aliases — several admin pages still reference these tokens
+     from the old OBSCURA palette. Keeping aliases here means the admin
+     stays themable without touching 11 files. New code should use the
+     primary tokens directly. */
+  --color-navy-900: var(--text);
+  --color-navy-700: var(--text);
+  --color-navy-500: var(--text-muted);
+  --color-navy-400: var(--text-muted);
+  --color-navy-300: var(--text-dim);
+  --color-cloud-300: var(--border);
+  --color-cloud-200: var(--border);
+  --color-cloud-100: var(--bg2);
+  --color-cloud-50: var(--surface);
+  --color-blue-200: var(--gold-dim);
+  --color-blue-100: var(--surface2);
+  --color-blue-50: var(--surface);
 }
 
 :root.light-mode {
@@ -40,7 +61,11 @@
   --gold-dim: #5a8ec4;
   --text: #0a1628;
   --text-muted: #3a5070;
-  --text-dim: #8aabcc;
+  --text-dim: #587493;
+  --frame-black: #1a1a1a;
+  --frame-dark: #3a3a3a;
+  --frame-tortoise: #4a3728;
+  --frame-silver: #a39a8e;
   --nav-bg: rgba(255,255,255,0.95);
   --hero-bg-start: #ddeaf8;
   --hero-bg-end: #f5f8fd;
@@ -73,19 +98,27 @@ body {
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 2px; }
 
-/* Grain texture overlay */
-body::after {
-  content: '';
-  position: fixed; inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  pointer-events: none;
-  z-index: 9999;
-  opacity: 0.35;
-  transition: opacity 0.4s;
-}
-html.light-mode body::after {
-  opacity: 0.08;
+/* Grain texture overlay — gated behind a media query so we skip it on
+   coarse-pointer devices (mobile/touch) where the cost of repainting a
+   fullscreen fractal-noise SVG every frame outweighs the aesthetic gain.
+   On desktop we keep the texture but mark the layer as a compositor
+   shortcut (`will-change`) so it stays on its own GPU surface instead of
+   forcing repaints of everything underneath. */
+@media (hover: hover) and (min-width: 768px) {
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.35;
+    will-change: opacity;
+    transition: opacity 0.4s;
+  }
+  html.light-mode body::after {
+    opacity: 0.08;
+  }
 }
 
 @keyframes fadeUp {
@@ -204,3 +237,481 @@ html.light-mode body::after {
 .card-hover { transition: background 0.2s; }
 .card-hover:hover { background: var(--surface2) !important; }
 .blog-card:hover { border-color: var(--gold) !important; }
+
+/* Product card — hover lift + quick-view overlay, pure CSS so the card can
+   stay a Server Component. */
+.whatsapp-float {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s;
+}
+.whatsapp-float:hover { transform: scale(1.05); }
+/* Di ponsel cukup ikon, supaya tidak menutupi harga dan tombol. */
+@media (max-width: 767px) {
+  .whatsapp-float { bottom: 16px; right: 16px; padding: 14px; }
+  .whatsapp-float span { display: none; }
+}
+
+.product-card { cursor: pointer; }
+.product-card-media {
+  position: relative;
+  background: var(--surface);
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: transform 0.35s ease;
+}
+.product-card:hover .product-card-media { transform: translateY(-4px); }
+.product-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--overlay-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.product-card:hover .product-card-overlay { opacity: 1; }
+.product-card:hover .product-card-cta { color: var(--gold) !important; }
+
+/* Collections section — Server Component, hover styled via CSS so we
+   don't ship a client island just to swap background colors. */
+.collections-section { padding: 100px 8%; background: var(--bg2); }
+.collections-section__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 56px;
+}
+.collections-section__eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.collections-section__title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 400;
+  color: var(--text);
+}
+.collections-section__view-all {
+  white-space: nowrap;
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-family: var(--font-sans);
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.collections-section__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 2px;
+}
+.collection-tile {
+  position: relative;
+  background: var(--surface);
+  text-decoration: none;
+  display: block;
+  overflow: hidden;
+  height: 100%;
+  transition: background-color 0.3s;
+}
+.collection-tile:hover { background: var(--surface2); }
+.collection-tile__art { position: relative; aspect-ratio: 4 / 3; }
+.collection-tile__body { padding: 28px 28px 36px; }
+.collection-tile__count {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.collection-tile__name {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.collection-tile__subtitle { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+
+/* Hero — pure CSS, no client JS. Animations use opacity/transform only
+   (compositor-cheap). Decorative rings dropped the 120px box-shadow + the
+   drop-shadow filter on the glasses, which together were forcing a giant
+   blur composite on first paint. */
+.hero {
+  height: 100vh;
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 70% at 70% 50%, var(--hero-bg-start) 0%, var(--hero-bg-end) 60%);
+}
+.hero__product {
+  position: absolute;
+  right: 8%;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: min(calc(50vw - 140px), 680px);
+  opacity: 0;
+  animation: heroFloatUp 1.2s ease 0.4s forwards;
+}
+/* Cahaya di belakang kacamata, supaya bingkai hitam terbaca di latar gelap. */
+.hero__product::before {
+  content: "";
+  position: absolute;
+  inset: -30% -8%;
+  z-index: -1;
+  background: radial-gradient(ellipse 50% 50% at 50% 48%, rgba(96, 156, 228, 0.42), transparent);
+  pointer-events: none;
+}
+.hero__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 200px);
+  object-fit: contain;
+  filter: drop-shadow(0 28px 32px rgba(0, 0, 0, 0.35));
+}
+.hero__content {
+  position: relative;
+  z-index: 1;
+  padding: 0 8%;
+  max-width: 640px;
+}
+.hero__eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.1s forwards;
+}
+.hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(52px, 6vw, 88px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.2s forwards;
+}
+.hero__lede {
+  font-size: 16px;
+  color: var(--text-muted);
+  line-height: 1.75;
+  max-width: 420px;
+  margin-bottom: 44px;
+  font-weight: 300;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.3s forwards;
+}
+.hero__ctas {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.4s forwards;
+}
+.hero__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 36px;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-family: var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+}
+.hero__cta--primary {
+  background: var(--gold);
+  color: var(--bg);
+  border: 1px solid var(--gold);
+  font-weight: 500;
+}
+.hero__cta--primary:hover {
+  background: var(--gold-light);
+  border-color: var(--gold-light);
+  transform: translateY(-1px);
+}
+.hero__cta--ghost {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  font-weight: 400;
+  padding: 14px 32px;
+}
+.hero__cta--ghost:hover {
+  border-color: var(--gold-dim);
+  color: var(--gold);
+}
+.hero__scroll {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: fadeUp 1s ease 0.9s forwards;
+}
+.hero__scroll span {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+.hero__scroll-line {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--gold-dim), transparent);
+  animation: scrollLine 1.6s ease-in-out infinite;
+}
+/* Di bawah 1024px gambar dan teks tidak muat berdampingan, jadi gambar
+   ditaruh di atas teks alih-alih menimpanya. */
+@media (max-width: 1023px) {
+  .hero {
+    height: auto;
+    min-height: 100svh;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    padding: 96px 0 64px;
+  }
+  .hero__product {
+    position: relative;
+    right: auto;
+    top: auto;
+    transform: none;
+    width: auto;
+    padding: 0 8% 32px;
+    animation-name: fadeUp;
+  }
+  .hero__photo { max-width: 560px; max-height: 50svh; margin: 0 auto; }
+  .hero__ctas { flex-wrap: wrap; }
+  .hero__cta { flex: 1 1 auto; white-space: nowrap; }
+  .hero__scroll { display: none; }
+}
+@keyframes heroFloatUp {
+  from { opacity: 0; transform: translateY(-50%) translateY(20px); }
+  to   { opacity: 1; transform: translateY(-50%) translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__product,
+  .hero__eyebrow,
+  .hero__title,
+  .hero__lede,
+  .hero__ctas,
+  .hero__scroll {
+    animation: none;
+    opacity: 1;
+  }
+  .hero__scroll-line { animation: none; }
+}
+
+/* Site header — pure CSS so the navbar doesn't repaint on every hover and
+   we can drop the backdrop-filter blur that forces a GPU pass per frame
+   while scrolling. */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 40px;
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: padding 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+}
+.site-header--scrolled {
+  padding: 14px 40px;
+  background: var(--nav-bg);
+  border-bottom-color: var(--scrolled-border);
+}
+.site-header__logo {
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 0.18em;
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+}
+.site-header__links {
+  display: flex;
+  gap: 36px;
+  align-items: center;
+}
+.site-header__link {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.site-header__link:hover { color: var(--gold); }
+.site-header__actions {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+.site-header__theme {
+  background: none;
+  border: 1px solid var(--border);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.2s, color 0.2s;
+}
+.site-header__theme:hover { border-color: var(--gold); color: var(--gold); }
+.site-header__bag {
+  position: relative;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+.site-header__bag-badge {
+  position: absolute;
+  top: -6px;
+  right: -14px;
+  background: var(--gold);
+  color: var(--bg);
+  font-size: 9px;
+  font-weight: 600;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.site-header__menu-button,
+.site-header__mobile-menu { display: none; }
+
+/* Di bawah 768px tautan pindah ke menu. Tanpa ini Login dan Bag terdorong
+   keluar layar, dan overflow-x: hidden di body membuatnya tidak terjangkau. */
+@media (max-width: 767px) {
+  .site-header,
+  .site-header--scrolled { padding: 10px 20px; }
+  .site-header__logo { font-size: 17px; letter-spacing: 0.12em; white-space: nowrap; }
+  .site-header__links,
+  .site-header__account { display: none; }
+  .site-header__actions { gap: 12px; }
+  .site-header__bag { min-height: 44px; padding: 0 6px; }
+  .site-header__bag-badge { top: 4px; right: -8px; }
+  .site-header__menu-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -11px;
+    background: none;
+    border: none;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .site-header__mobile-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 20px 16px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .site-header__mobile-menu .site-header__link { padding: 14px 0; font-size: 13px; }
+}
+
+@media (max-width: 359px) {
+  .site-header,
+  .site-header--scrolled { padding: 10px 14px; }
+  .site-header__logo { font-size: 14px; letter-spacing: 0.08em; }
+  .site-header__actions { gap: 6px; }
+}
+
+/* Product detail page — image left / details right on desktop, stacked on
+   mobile. Uses CSS grid so the visual column drives a true 1:1 aspect ratio
+   while the details column can grow with content. */
+.product-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .product-detail-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 56px;
+  }
+}
+
+/* Related-products rail — always renders 4 columns on desktop so the
+   "Anda mungkin juga suka" section fits the requested 4 cards. */
+.related-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 48px 28px;
+}
+@media (min-width: 640px) {
+  .related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .related-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
