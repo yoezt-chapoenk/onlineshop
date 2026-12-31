@@ -23,8 +23,8 @@ export default function ProductGrid({ products, className }: Props) {
       }}
       className={className}
     >
-      {products.map((p) => (
-        <ProductCard key={p.id} product={p} />
+      {products.map((p, i) => (
+        <ProductCard key={p.id} product={p} first={i === 0} />
       ))}
     </div>
   );

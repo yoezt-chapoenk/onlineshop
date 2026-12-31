@@ -10,12 +10,14 @@ import AddToBagButton from "./AddToBagButton";
 interface Props {
   product: ProductSummary;
   className?: string;
+  /** Kartu pertama di katalog: fotonya LCP di HP, jadi jangan dimuat lambat. */
+  first?: boolean;
 }
 
 // next/image menolak domain di luar next.config, dan satu foto seperti itu
 // akan menggagalkan seluruh katalog. Foto dari domain lain dimuat apa adanya.
 
-export default function ProductCard({ product, className }: Props) {
+export default function ProductCard({ product, className, first }: Props) {
   const tag = product.isNewArrival
     ? "New"
     : product.isBestSeller
@@ -34,6 +36,8 @@ export default function ProductCard({ product, className }: Props) {
               src={product.imageUrl}
               alt={product.name}
               fill
+              loading={first ? "eager" : "lazy"}
+              fetchPriority={first ? "high" : undefined}
               sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
               unoptimized={!product.imageUrl.startsWith(OPTIMIZED_IMAGE_PREFIX)}
               style={{ objectFit: "cover" }}

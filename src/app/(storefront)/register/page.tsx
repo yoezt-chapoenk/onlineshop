@@ -5,7 +5,10 @@ import { t } from "@/lib/i18n";
 import { getCurrentUser } from "@/lib/supabase/server";
 import RegisterForm from "./RegisterForm";
 
-export const metadata = { title: t.auth.registerTitle };
+export const metadata = {
+  title: t.auth.registerTitle,
+  robots: { index: false, follow: true },
+};
 
 export default async function RegisterPage() {
   const { authUser } = await getCurrentUser();

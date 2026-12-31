@@ -113,8 +113,11 @@ export async function registerAction(
   // approval already ran), UPDATE its id to the new auth user id while
   // preserving role + reseller_status. Otherwise INSERT a fresh
   // customer row keyed by the auth user id.
+  //
+  // Email yang sudah terdaftar dijawab Supabase dengan user palsu (id acak,
+  // identities kosong). Profil lama tidak boleh ditimpa dengan id itu.
   const admin = getAdminClient();
-  if (admin && data.user) {
+  if (admin && data.user?.identities?.length) {
     const { data: existing } = await admin
       .from("users")
       .select("id, role, reseller_status")

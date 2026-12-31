@@ -8,11 +8,14 @@ export function proxy(request: NextRequest) {
 
   // 1. Affiliate ref tracking (runs on all non-static paths)
   if (ref) {
-    const response = NextResponse.redirect(new URL(url.pathname, request.url));
+    const target = url.clone();
+    target.searchParams.delete('ref');
+    const response = NextResponse.redirect(target);
     response.cookies.set('jg_ref', ref, {
       path: '/',
       maxAge: 60 * 60 * 24 * 30, // 30 days
       httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
     });
     return response;
@@ -20,6 +23,13 @@ export function proxy(request: NextRequest) {
 
   // 2. Admin Authentication (only on /admin and /api/admin)
   if (url.pathname.startsWith('/admin') || url.pathname.startsWith('/api/admin')) {
+    // Browser mengirim Basic Auth otomatis, jadi permintaan tulis dari situs
+    // lain harus ditolak (CSRF).
+    const site = request.headers.get('sec-fetch-site');
+    if (!['GET', 'HEAD'].includes(request.method) && site && site !== 'same-origin') {
+      return new NextResponse('Forbidden', { status: 403 });
+    }
+
     const user = process.env.ADMIN_BASIC_AUTH_USER;
     const pass = process.env.ADMIN_BASIC_AUTH_PASSWORD;
 

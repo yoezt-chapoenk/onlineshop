@@ -11,7 +11,7 @@ import {
 import ProductDetailClient from "./ProductDetailClient";
 import ProductCard from "@/components/products/ProductCard";
 import JsonLd from "@/components/seo/JsonLd";
-import { CANONICAL_URL } from "@/lib/constants";
+import { CANONICAL_URL, SITE_NAME } from "@/lib/constants";
 
 export const revalidate = 3600; // revalidate every hour
 
@@ -37,6 +37,11 @@ export async function generateMetadata({
     openGraph: {
       title: product.name,
       description: product.shortDescription,
+      url: `/shop/${product.slug}`,
+      type: "website",
+      siteName: SITE_NAME,
+      locale: "id_ID",
+      images: product.imageUrls?.slice(0, 1),
     },
   };
 }
