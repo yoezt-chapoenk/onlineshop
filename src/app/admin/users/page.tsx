@@ -60,7 +60,7 @@ export default async function AdminUsersPage({
           Users & roles
         </h1>
         <p style={{ fontSize: 14, color: "var(--text-muted)", marginTop: 4 }}>
-          Manage who has admin, reseller, or wholesale access. {total.toLocaleString()} total user{total === 1 ? "" : "s"}.
+          Manage customer, reseller, and wholesale accounts. Dashboard access uses the admin password, not these roles. {total.toLocaleString()} total user{total === 1 ? "" : "s"}.
         </p>
       </header>
 
