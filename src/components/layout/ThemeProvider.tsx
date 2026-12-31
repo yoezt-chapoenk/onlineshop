@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useSyncExternalStore } from "react";
 
 interface ThemeContextValue {
   isLightMode: boolean;
@@ -12,32 +12,34 @@ const ThemeContext = createContext<ThemeContextValue>({
   toggleLightMode: () => {},
 });
 
-// Read the theme that the inline init script in the root layout already
-// applied to <html>. Running this in a lazy initializer means we don't
-// need a setState-in-useEffect dance — by the time React hydrates the
-// provider, the DOM already reflects the saved preference, so we can
-// initialize state from it in one shot.
-function readInitial(): boolean {
-  if (typeof window === "undefined") return false;
-  return document.documentElement.classList.contains("light-mode");
+// Class di <html> adalah sumber kebenarannya: skrip inline di root layout
+// memasangnya sebelum React berjalan. Server selalu merender tema gelap, jadi
+// render pertama di browser harus ikut gelap. Kalau tidak, hydration gagal
+// (React #418) dan class-nya ikut terhapus.
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
+const readTheme = () => document.documentElement.classList.contains("light-mode");
+const readServerTheme = () => false;
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [isLightMode, setIsLightMode] = useState<boolean>(readInitial);
+  const isLightMode = useSyncExternalStore(subscribe, readTheme, readServerTheme);
 
   const toggleLightMode = useCallback(() => {
-    setIsLightMode((prev) => {
-      const next = !prev;
-      if (typeof window !== "undefined") {
-        document.documentElement.classList.toggle("light-mode", next);
-        try {
-          localStorage.setItem("theme", next ? "light" : "dark");
-        } catch {
-          // Ignore quota / disabled-storage errors.
-        }
-      }
-      return next;
-    });
+    const next = !readTheme();
+    document.documentElement.classList.toggle("light-mode", next);
+    try {
+      localStorage.setItem("theme", next ? "light" : "dark");
+    } catch {
+      // Ignore quota / disabled-storage errors.
+    }
+    listeners.forEach((listener) => listener());
   }, []);
 
   return (

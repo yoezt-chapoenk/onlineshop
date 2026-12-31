@@ -5,7 +5,10 @@ import { t } from "@/lib/i18n";
 import { getCurrentUser } from "@/lib/supabase/server";
 import LoginForm from "./LoginForm";
 
-export const metadata = { title: t.auth.loginTitle };
+export const metadata = {
+  title: t.auth.loginTitle,
+  robots: { index: false, follow: true },
+};
 
 export default async function LoginPage() {
   const { authUser } = await getCurrentUser();

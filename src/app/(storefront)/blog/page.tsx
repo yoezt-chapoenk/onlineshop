@@ -1,14 +1,29 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getServerSupabase } from "@/lib/supabase/server";
+import type { Metadata } from "next";
+import { getPublicClient } from "@/lib/supabase/public";
 import { formatDateTime } from "@/lib/admin/format";
 
 export const revalidate = 3600; // revalidate every hour
 
-export const metadata = { alternates: { canonical: "/blog" } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { count } =
+    (await getPublicClient()
+      ?.from("articles")
+      .select("slug", { count: "exact", head: true })
+      .eq("is_published", true)) ?? {};
+  return {
+    title: "Blog Kacamata",
+    description:
+      "Panduan memilih kacamata hitam, anti radiasi, dan photochromic, serta tips jualan kacamata dari Juragan Grosir.",
+    alternates: { canonical: "/blog" },
+    // Halaman kosong tidak perlu diindeks.
+    ...(count === 0 && { robots: { index: false, follow: true } }),
+  };
+}
 
 export default async function BlogIndexPage() {
-  const supabase = await getServerSupabase();
+  const supabase = getPublicClient();
   if (!supabase) return <div style={{ padding: 32, textAlign: "center", color: "var(--text-muted)" }}>Supabase not configured.</div>;
 
   const { data: articles } = await supabase

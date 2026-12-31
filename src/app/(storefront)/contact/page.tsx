@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { MapPin, MessageCircle, Phone } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import ContactForm from "./ContactForm";
 import {
   STORE_ADDRESS,
   STORE_PHONE,
-  SUPPORT_EMAIL,
   whatsappLink,
 } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Kontak",
   description:
-    "Hubungi Juragan Grosir — dukungan WhatsApp, email, atau langsung di gudang Jawa Timur kami.",
+    "Hubungi Juragan Grosir — lewat WhatsApp, telepon, atau langsung di gudang Jawa Timur kami.",
   alternates: { canonical: "/contact" },
 };
 
@@ -63,21 +62,6 @@ export default function ContactPage() {
                   style={{ fontSize: 14 }}
                 >
                   {STORE_PHONE}
-                </a>
-              </div>
-            </li>
-            <li style={{ background: "var(--surface)", border: "1px solid var(--border)", padding: 24, display: "flex", alignItems: "flex-start", gap: 16 }}>
-              <div style={{ width: 48, height: 48, border: "1px solid var(--gold)", color: "var(--gold)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                <Mail style={{ width: 20, height: 20 }} />
-              </div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text)", marginBottom: 4 }}>Email</div>
-                <a
-                  href={`mailto:${SUPPORT_EMAIL}`}
-                  className="link-gold"
-                  style={{ fontSize: 14 }}
-                >
-                  {SUPPORT_EMAIL}
                 </a>
               </div>
             </li>

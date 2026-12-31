@@ -446,7 +446,12 @@ export async function getRelatedProductSummaries(
   limit = 4,
 ): Promise<ProductSummary[]> {
   const sameCat = await getProductSummariesByCategory(product.category);
-  const result = sameCat.filter((p) => p.id !== product.id);
+  // Mulai dari produk sesudah produk ini, supaya tautan terkait tersebar ke
+  // seluruh kategori dan tidak selalu ke empat produk pertama.
+  const start = sameCat.findIndex((p) => p.id === product.id) + 1;
+  const result = [...sameCat.slice(start), ...sameCat.slice(0, start)].filter(
+    (p) => p.id !== product.id,
+  );
   if (result.length >= limit) return result.slice(0, limit);
 
   // Backfill from the rest of the catalog so the rail always shows `limit`

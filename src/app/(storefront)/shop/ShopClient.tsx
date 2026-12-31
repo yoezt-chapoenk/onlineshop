@@ -137,8 +137,8 @@ export default function ShopClient({
             gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
             gap: "56px 32px"
           }}>
-            {filtered.map((p) => (
-              <ProductCard key={p.id} product={p} />
+            {filtered.map((p, i) => (
+              <ProductCard key={p.id} product={p} first={i === 0} />
             ))}
           </div>
         )}

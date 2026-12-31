@@ -31,10 +31,9 @@ export const metadata: Metadata = {
   },
   description:
     "Grosir kacamata hitam, anti radiasi, dan photochromic untuk pria, wanita, dan anak. Bisa beli satuan, harga turun otomatis mulai 6 pcs per warna.",
+  // Tanpa title dan description di sini, tiap halaman memakai miliknya sendiri.
   openGraph: {
-    title: `${SITE_TAGLINE} — ${SITE_NAME}`,
-    description:
-      "Kacamata hitam, anti radiasi, dan photochromic. Bisa beli satuan, makin banyak makin murah.",
+    images: ["/images/hero-kacamata.webp"],
     type: "website",
     siteName: SITE_NAME,
     locale: "id_ID",

@@ -3,7 +3,10 @@ import PageHeader from "@/components/ui/PageHeader";
 import { t } from "@/lib/i18n";
 import ForgotPasswordForm from "./ForgotPasswordForm";
 
-export const metadata = { title: t.auth.forgotPasswordTitle };
+export const metadata = {
+  title: t.auth.forgotPasswordTitle,
+  robots: { index: false, follow: true },
+};
 
 export default function ForgotPasswordPage() {
   return (

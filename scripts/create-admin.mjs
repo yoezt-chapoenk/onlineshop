@@ -1,6 +1,6 @@
 /**
  * One-time script to create an admin user in Supabase.
- * Run with: node scripts/create-admin.mjs
+ * Run with: ADMIN_EMAIL=... ADMIN_PASSWORD=... node scripts/create-admin.mjs
  */
 
 import { createClient } from "@supabase/supabase-js";
@@ -35,8 +35,13 @@ const supabase = createClient(supabaseUrl, serviceRoleKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
-const EMAIL = "warungames@gmail.com";
-const PASSWORD = "Boncell!234";
+const EMAIL = process.env.ADMIN_EMAIL;
+const PASSWORD = process.env.ADMIN_PASSWORD;
+
+if (!EMAIL || !PASSWORD) {
+  console.error("❌ Set ADMIN_EMAIL and ADMIN_PASSWORD before running this script.");
+  process.exit(1);
+}
 
 async function main() {
   console.log(`\n🔧 Creating admin user: ${EMAIL}`);
@@ -75,7 +80,6 @@ async function main() {
   console.log("✅ Role set to 'admin' successfully.");
   console.log(`\n🎉 Done! You can now login at /login with:`);
   console.log(`   Email   : ${EMAIL}`);
-  console.log(`   Password: ${PASSWORD}`);
   console.log(`   Then go to: /admin`);
 }
 
