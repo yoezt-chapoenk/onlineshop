@@ -117,25 +117,7 @@ export default function ProductCard({ product, className }: Props) {
           <div style={{ fontSize: 16, color: "var(--gold)", fontWeight: 400 }}>
             {formatRupiah(product.retailPrice)}
           </div>
-          {product.hasVariants ? (
-            <Link
-              href={`/shop/${product.slug}`}
-              className="product-card-cta"
-              style={{
-                marginTop: 6,
-                display: "inline-block",
-                fontSize: 10,
-                letterSpacing: "0.16em",
-                textTransform: "uppercase",
-                color: "var(--text-dim)",
-                fontFamily: "var(--font-sans)",
-                textDecoration: "none",
-                transition: "color 0.2s",
-              }}
-            >
-              View Options
-            </Link>
-          ) : (
+          {!product.hasVariants && (
             <AddToBagButton
               product={product}
               className="product-card-cta"

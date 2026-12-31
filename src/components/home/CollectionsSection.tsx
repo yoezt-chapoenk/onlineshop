@@ -11,7 +11,7 @@ export default async function CollectionsSection() {
       <div className="collections-section__header">
         <div>
           <div className="collections-section__eyebrow">Categories</div>
-          <h2 className="collections-section__title">Shop by Collection</h2>
+          <h2 className="collections-section__title">Collection</h2>
         </div>
         <Link href="/collections" className="collections-section__view-all">
           View All →

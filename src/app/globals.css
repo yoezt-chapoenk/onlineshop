@@ -382,22 +382,26 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  width: min(36vw, 520px);
+  width: min(calc(50vw - 140px), 680px);
   opacity: 0;
   animation: heroFloatUp 1.2s ease 0.4s forwards;
+}
+/* Cahaya di belakang kacamata, supaya bingkai hitam terbaca di latar gelap. */
+.hero__product::before {
+  content: "";
+  position: absolute;
+  inset: -30% -8%;
+  z-index: -1;
+  background: radial-gradient(ellipse 50% 50% at 50% 48%, rgba(96, 156, 228, 0.42), transparent);
+  pointer-events: none;
 }
 .hero__photo {
   display: block;
   width: 100%;
   height: auto;
   max-height: calc(100vh - 200px);
-  object-fit: cover;
-}
-.hero__product-caption {
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  color: var(--gold-dim);
-  text-transform: uppercase;
+  object-fit: contain;
+  filter: drop-shadow(0 28px 32px rgba(0, 0, 0, 0.35));
 }
 .hero__content {
   position: relative;
@@ -521,7 +525,7 @@ body {
     padding: 0 8% 32px;
     animation-name: fadeUp;
   }
-  .hero__photo { aspect-ratio: 4 / 3; max-height: 50svh; object-position: center 65%; }
+  .hero__photo { max-width: 560px; max-height: 50svh; margin: 0 auto; }
   .hero__ctas { flex-wrap: wrap; }
   .hero__cta { flex: 1 1 auto; white-space: nowrap; }
   .hero__scroll { display: none; }

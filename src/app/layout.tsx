@@ -39,9 +39,6 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: "id_ID",
   },
-  icons: {
-    icon: "/favicon.svg",
-  },
   verification: {
     google: "Y7Kj3dGN2txF6pU7GKWHGoAYBHEPjMamXjaYdcFkMOg",
   },

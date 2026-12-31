@@ -13,31 +13,29 @@ export default function Hero() {
       <div className="hero__product">
         <Image
           className="hero__photo"
-          src="/images/hero.webp"
-          alt="Kacamata Hitam Kotak Retro Korea di atas alas biru tua"
-          width={928}
-          height={1002}
-          sizes="(min-width: 1024px) 36vw, 84vw"
+          src="/images/hero-kacamata.webp"
+          alt="Kacamata hitam pria model kotak klasik"
+          width={1560}
+          height={702}
+          sizes="(min-width: 1024px) 46vw, 84vw"
           priority
         />
-        <span className="hero__product-caption">Kacamata Hitam Kotak Retro Korea</span>
       </div>
 
       <div className="hero__content">
         <div className="hero__eyebrow">Juragan Grosir</div>
         <h1 className="hero__title">
-          Grosir kacamata,<br />
-          <em>satuan juga bisa.</em>
+          Grosir kacamata
         </h1>
         <p className="hero__lede">
-          Kacamata hitam, anti radiasi, dan photochromic. Makin banyak makin murah: harga turun otomatis mulai 6 pcs, lalu turun lagi mulai 12 pcs per warna.
+          Kacamata hitam, anti radiasi, dan photochromic. Makin banyak makin murah: harga grosir mulai 6 pcs.
         </p>
         <div className="hero__ctas">
           <Link href="/shop" className="hero__cta hero__cta--primary">
-            Belanja
+            Shop Now
           </Link>
           <Link href="/collections" className="hero__cta hero__cta--ghost">
-            Lihat Koleksi
+            View Collections
           </Link>
         </div>
       </div>
