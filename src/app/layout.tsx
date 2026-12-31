@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Sans, Playfair_Display } from "next/font/google";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { CANONICAL_URL, SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
 
@@ -71,6 +72,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col">
         {children}
+        <SpeedInsights />
       </body>
       {/* Analytics pixels (GA / Meta / TikTok) are injected only on the
           storefront via <StorefrontPixels />, driven by the admin settings
