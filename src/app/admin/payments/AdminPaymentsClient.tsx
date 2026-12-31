@@ -68,7 +68,7 @@ export default function AdminPaymentsClient({ pending, history }: { pending: any
                       </td>
                       <td style={{ ...tdStyle, textAlign: "center" }}>
                         {p.receipt_url ? (
-                          <a href={p.receipt_url} target="_blank" rel="noreferrer" className="btn btn-outline" style={{ fontSize: 11, padding: "4px 10px", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                          <a href={`/api/admin/payments/${p.id}/receipt`} target="_blank" rel="noreferrer" className="btn btn-outline" style={{ fontSize: 11, padding: "4px 10px", display: "inline-flex", alignItems: "center", gap: 4 }}>
                             <ExternalLink style={{ width: 12, height: 12 }} /> Lihat
                           </a>
                         ) : <span style={{ color: "var(--text-dim)", fontSize: 12 }}>—</span>}

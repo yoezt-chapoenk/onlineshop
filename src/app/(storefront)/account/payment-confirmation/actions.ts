@@ -2,11 +2,10 @@
 
 import { getCurrentUser } from "@/lib/supabase/server";
 import { getAdminClient } from "@/lib/supabase/admin";
-import { getR2Config } from "@/lib/storage/r2";
-import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { uploadReceipt } from "@/lib/storage/receipts";
 import { revalidatePath } from "next/cache";
 
-const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_BYTES = 4 * 1024 * 1024; // Vercel menolak kiriman di atas 4,5 MB
 const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 const EXT: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -53,38 +52,16 @@ export async function submitPaymentConfirmation(formData: FormData) {
     return { error: "Pesanan ini tidak membutuhkan konfirmasi pembayaran saat ini" };
   }
 
-  // 2. Upload file to R2
-  const r2 = getR2Config();
-  if (!r2) {
-    return { error: "Sistem penyimpanan belum dikonfigurasi" };
-  }
-
+  // 2. Simpan foto di bucket tertutup
   if (file.size > MAX_BYTES) {
-    return { error: `File terlalu besar (maksimal 5MB)` };
+    return { error: "File terlalu besar (maksimal 4MB)" };
   }
   if (!ALLOWED.has(file.type)) {
     return { error: `Tipe file tidak didukung` };
   }
 
-  const ext = EXT[file.type];
-  const key = `receipts/${Date.now()}-${crypto.randomUUID()}.${ext}`;
-  const buffer = Buffer.from(await file.arrayBuffer());
-
-  try {
-    await r2.client.send(
-      new PutObjectCommand({
-        Bucket: r2.bucket,
-        Key: key,
-        Body: buffer,
-        ContentType: file.type,
-        CacheControl: "public, max-age=31536000, immutable",
-      }),
-    );
-  } catch (err) {
-    return { error: "Gagal mengunggah gambar bukti transfer" };
-  }
-
-  const receiptUrl = `${r2.publicUrl}/${key}`;
+  const receiptPath = await uploadReceipt(adminClient, file, EXT[file.type]);
+  if (!receiptPath) return { error: "Gagal mengunggah gambar bukti transfer" };
 
   // 3. Save to database (no insert policy, so this uses the service role)
   const { error: insertError } = await adminClient
@@ -94,7 +71,7 @@ export async function submitPaymentConfirmation(formData: FormData) {
       account_name: accountName,
       bank_name: bankName,
       amount,
-      receipt_url: receiptUrl,
+      receipt_url: receiptPath,
     });
 
   if (insertError) {

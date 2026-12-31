@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  experimental: {
+    // Bukti transfer dikirim lewat Server Action; bawaannya hanya 1 MB.
+    serverActions: { bodySizeLimit: "4.5mb" },
+  },
   images: {
     remotePatterns: [
       {

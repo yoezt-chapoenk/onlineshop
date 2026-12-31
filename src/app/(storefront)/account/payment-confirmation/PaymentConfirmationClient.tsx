@@ -5,6 +5,25 @@ import { UploadCloud, CheckCircle2, Clock, XCircle, FileImage } from "lucide-rea
 import { submitPaymentConfirmation } from "./actions";
 import { formatRupiah } from "@/lib/format";
 
+const MAX_BYTES = 4 * 1024 * 1024;
+
+/** Mengecilkan foto besar di browser. Sisi terpanjang 2000 px, teks struk tetap terbaca. */
+async function shrinkImage(file: File): Promise<File> {
+  if (file.size <= 1024 * 1024) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.85));
+    return blob && blob.size < file.size ? new File([blob], "bukti.jpg", { type: "image/jpeg" }) : file;
+  } catch {
+    return file;
+  }
+}
+
 export default function PaymentConfirmationClient({ 
   initialOrderNumber, 
   pendingOrders,
@@ -39,12 +58,13 @@ export default function PaymentConfirmationClient({
     }
   }
 
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const selected = e.target.files?.[0];
-    if (!selected) return;
-    
-    if (selected.size > 5 * 1024 * 1024) {
-      setError("Ukuran file maksimal 5MB");
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const picked = e.target.files?.[0];
+    if (!picked) return;
+
+    const selected = await shrinkImage(picked);
+    if (selected.size > MAX_BYTES) {
+      setError("Ukuran file maksimal 4MB");
       return;
     }
     
@@ -74,7 +94,9 @@ export default function PaymentConfirmationClient({
     formData.append("amount", amount);
     formData.append("receipt_image", file);
     
-    const res = await submitPaymentConfirmation(formData);
+    const res = await submitPaymentConfirmation(formData).catch((): { error?: string } => ({
+      error: "Gagal mengirim. Periksa koneksi Anda, lalu coba lagi.",
+    }));
     
     if (res.error) {
       setError(res.error);
@@ -200,7 +222,7 @@ export default function PaymentConfirmationClient({
               >
                 <UploadCloud style={{ width: 32, height: 32 }} />
                 <span style={{ fontSize: 14 }}>Klik untuk unggah gambar</span>
-                <span style={{ fontSize: 12, color: "var(--text-dim)" }}>Maksimal 5MB (JPG, PNG)</span>
+                <span style={{ fontSize: 12, color: "var(--text-dim)" }}>JPG, PNG, atau WebP</span>
               </button>
             ) : (
               <div style={{ position: "relative", border: "1px solid var(--border)", padding: 8, background: "var(--bg)" }}>
@@ -261,7 +283,7 @@ export default function PaymentConfirmationClient({
                     <p style={{ fontSize: 14, color: "var(--text)", marginTop: 4 }}>{h.bank_name} - {h.account_name}</p>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8 }}>
                       <p style={{ fontWeight: 600, color: "var(--text)" }}>{formatRupiah(h.amount)}</p>
-                      <a href={h.receipt_url} target="_blank" rel="noreferrer" style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, color: "var(--gold)", textDecoration: "none" }} onMouseEnter={(e) => e.currentTarget.style.textDecoration = "underline"} onMouseLeave={(e) => e.currentTarget.style.textDecoration = "none"}>
+                      <a href={`/account/payment-confirmation/receipt/${h.id}`} target="_blank" rel="noreferrer" style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, color: "var(--gold)", textDecoration: "none" }} onMouseEnter={(e) => e.currentTarget.style.textDecoration = "underline"} onMouseLeave={(e) => e.currentTarget.style.textDecoration = "none"}>
                         <FileImage style={{ width: 12, height: 12 }} /> Lihat Resi
                       </a>
                     </div>
