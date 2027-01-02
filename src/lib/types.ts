@@ -43,7 +43,6 @@ export interface Product {
   frame: FrameStyle;
   retailPrice: number;
   promotionalPrice?: number;
-  resellerPrice?: number;
   priceTiers: PriceTier[];
   minWholesaleQty: number;
   stock: number;
@@ -83,7 +82,6 @@ export interface ProductSummary {
   frame: FrameStyle;
   retailPrice: number;
   promotionalPrice?: number;
-  resellerPrice?: number;
   priceTiers: PriceTier[];
   minWholesaleQty: number;
   stock: number;
@@ -113,7 +111,6 @@ export type ProductCartInput = Pick<
   | "name"
   | "retailPrice"
   | "promotionalPrice"
-  | "resellerPrice"
   | "priceTiers"
   | "weightGram"
   | "frame"
@@ -147,7 +144,6 @@ export interface CartItem {
   quantity: number;
   retailPrice: number;
   promotionalPrice?: number;
-  resellerPrice?: number;
   priceTiers: PriceTier[];
   weightGram: number;
   // The cart needs `frame` and `stock` to render the correct

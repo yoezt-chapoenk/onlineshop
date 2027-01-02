@@ -9,7 +9,7 @@ const tiered = (
   { minQty: 12, maxQty: null, unitPrice: tier2, label: "Wholesale tier 2 (12+ pcs)" },
 ];
 
-export const products: Product[] = [
+export const products: (Product & { resellerPrice?: number })[] = [
   {
     id: "p-classic-black",
     slug: "jg-classic-black",
