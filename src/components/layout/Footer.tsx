@@ -53,7 +53,7 @@ export default function Footer() {
             links: [
               { label: "Tentang Kami", href: "/about" },
               { label: "Blog", href: "/blog" },
-              { label: "Jadi Reseller", href: "/wholesale" },
+              { label: "Jadi Reseller", href: "/wholesale#daftar-reseller" },
               { label: "Jadi Affiliate", href: "/affiliate" },
               { label: "Kontak", href: "/contact" },
             ],

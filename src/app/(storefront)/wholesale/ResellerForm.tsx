@@ -106,7 +106,7 @@ export default function ResellerForm() {
     >
       <h2 style={{ fontSize: 24, fontWeight: 400, fontFamily: "var(--font-display)", color: "var(--text)" }}>Jadi Reseller</h2>
       <p style={{ marginTop: 8, fontSize: 14, color: "var(--text-muted)" }}>
-        Reseller yang disetujui mendapat harga eksklusif di seluruh katalog.
+        Reseller yang disetujui mendapat harga khusus mulai 6 pcs per model dan warna.
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2" style={{ marginTop: 32, gap: 16 }}>

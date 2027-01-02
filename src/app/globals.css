@@ -642,6 +642,15 @@ body {
 .site-header__menu-button,
 .site-header__mobile-menu { display: none; }
 
+/* Empat tautan tidak muat dengan jarak penuh di layar tablet. */
+@media (min-width: 768px) and (max-width: 959px) {
+  .site-header { padding: 22px 24px; }
+  .site-header--scrolled { padding: 14px 24px; }
+  .site-header__logo { font-size: 18px; letter-spacing: 0.12em; white-space: nowrap; }
+  .site-header__links { gap: 18px; }
+  .site-header__actions { gap: 14px; }
+}
+
 /* Di bawah 768px tautan pindah ke menu. Tanpa ini Login dan Bag terdorong
    keluar layar, dan overflow-x: hidden di body membuatnya tidak terjangkau. */
 @media (max-width: 767px) {
