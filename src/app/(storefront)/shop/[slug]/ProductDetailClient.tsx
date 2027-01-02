@@ -9,6 +9,7 @@ import {
   calculatePrice,
   pricesForVariant,
   RESELLER_MIN_QTY,
+  resellerPriceFor,
 } from "@/lib/pricing";
 import { formatRupiah } from "@/lib/format";
 import { useCart } from "@/components/cart/CartProvider";
@@ -43,7 +44,7 @@ function uniq(values: (string | undefined)[]): string[] {
 
 export default function ProductDetailClient({ product }: Props) {
   const { addItem } = useCart();
-  const { isReseller } = useSession();
+  const { resellerPrices } = useSession();
   const variants = useMemo(() => product.variants ?? [], [product.variants]);
   const hasVariants = variants.length > 0;
 
@@ -97,8 +98,19 @@ export default function ProductDetailClient({ product }: Props) {
 
   const effectiveQty = Math.max(1, Math.min(quantity, activeStock || 1));
   const variantUnitPrice = matchedVariant?.priceOverride;
-  const prices = pricesForVariant(product, variantUnitPrice);
-  const pricing = calculatePrice(prices, effectiveQty, isReseller);
+  const prices = {
+    ...pricesForVariant(product, variantUnitPrice),
+    resellerPrice: resellerPriceFor(
+      resellerPrices,
+      product.id,
+      matchedVariant?.id,
+    ),
+  };
+  const pricing = calculatePrice(
+    prices,
+    effectiveQty,
+    resellerPrices !== null,
+  );
 
   const showSale =
     variantUnitPrice == null &&

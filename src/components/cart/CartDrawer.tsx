@@ -13,9 +13,9 @@ import Link from "next/link";
 
 export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { items, updateQuantity, removeItem, isHydrated } = useCart();
-  const { isReseller } = useSession();
+  const { resellerPrices } = useSession();
   // Aturan harga yang sama dengan checkout, supaya totalnya tidak berbeda.
-  const { subtotal, lineItems } = calculateCartTotals(items, isReseller);
+  const { subtotal, lineItems } = calculateCartTotals(items, resellerPrices);
 
   if (!isHydrated) return null;
 

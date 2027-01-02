@@ -1,6 +1,6 @@
 import { withCollectionText } from "@/lib/collections";
 import {
-  products as seedProducts,
+  products as seedRows,
   categories as seedCategories,
 } from "@/lib/products";
 import { getPublicClient } from "@/lib/supabase/public";
@@ -17,9 +17,18 @@ import type {
  * otherwise falls back to the static seed array so local dev keeps
  * working without database access.
  *
+ * Reseller prices are never read here: these results end up in public pages.
+ * Approved resellers get them from /api/reseller-prices.
+ *
  * Every function is async so callers can swap from seed to live without
  * touching their call sites.
  */
+
+const seedProducts: Product[] = seedRows.map((row) => {
+  const product = { ...row };
+  delete product.resellerPrice;
+  return product;
+});
 
 interface ProductRow {
   id: string;
@@ -35,7 +44,6 @@ interface ProductRow {
   frame: Product["frame"];
   retail_price: number;
   promotional_price: number | null;
-  reseller_price: number | null;
   min_wholesale_qty: number;
   stock: number;
   weight_gram: number;
@@ -116,7 +124,6 @@ function rowToProduct(row: ProductRow): Product {
     frame: row.frame,
     retailPrice: row.retail_price,
     promotionalPrice: row.promotional_price ?? undefined,
-    resellerPrice: row.reseller_price ?? undefined,
     priceTiers: tiers,
     minWholesaleQty: row.min_wholesale_qty,
     stock: row.stock,
@@ -137,7 +144,7 @@ function rowToProduct(row: ProductRow): Product {
 const PRODUCT_SELECT = `
   id, slug, sku, name, short_description, description,
   category_slug, category_label, gender, style, frame,
-  retail_price, promotional_price, reseller_price,
+  retail_price, promotional_price,
   min_wholesale_qty, stock, weight_gram,
   is_featured, is_best_seller, is_new_arrival,
   rating, review_count, frame_color, lens_color, specs, image_urls,
@@ -154,7 +161,7 @@ const PRODUCT_SELECT = `
 const PRODUCT_SUMMARY_SELECT = `
   id, slug, sku, name,
   category_slug, category_label, frame,
-  retail_price, promotional_price, reseller_price,
+  retail_price, promotional_price,
   min_wholesale_qty, stock, weight_gram,
   is_featured, is_best_seller, is_new_arrival,
   rating, review_count, frame_color, lens_color, image_urls,
@@ -172,7 +179,6 @@ interface ProductSummaryRow {
   frame: Product["frame"];
   retail_price: number;
   promotional_price: number | null;
-  reseller_price: number | null;
   min_wholesale_qty: number;
   stock: number;
   weight_gram: number;
@@ -214,7 +220,6 @@ function rowToSummary(row: ProductSummaryRow): ProductSummary {
     frame: row.frame,
     retailPrice: row.retail_price,
     promotionalPrice: row.promotional_price ?? undefined,
-    resellerPrice: row.reseller_price ?? undefined,
     priceTiers: tiers,
     minWholesaleQty: row.min_wholesale_qty,
     stock: row.stock,
@@ -242,7 +247,6 @@ function productToSummary(p: Product): ProductSummary {
     frame: p.frame,
     retailPrice: p.retailPrice,
     promotionalPrice: p.promotionalPrice,
-    resellerPrice: p.resellerPrice,
     priceTiers: p.priceTiers,
     minWholesaleQty: p.minWholesaleQty,
     stock: p.stock,

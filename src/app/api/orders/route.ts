@@ -64,11 +64,11 @@ interface ResolvedProduct
     | "name"
     | "retailPrice"
     | "promotionalPrice"
-    | "resellerPrice"
     | "priceTiers"
     | "weightGram"
     | "stock"
   > {
+  resellerPrice?: number;
   rowId?: string;
   variants: ResolvedVariant[];
 }

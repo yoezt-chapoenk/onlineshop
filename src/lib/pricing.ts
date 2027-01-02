@@ -1,5 +1,25 @@
 import type { CartItem, Product } from "./types";
 
+type PricedProduct = Pick<
+  Product,
+  "retailPrice" | "promotionalPrice" | "priceTiers"
+> & { resellerPrice?: number };
+
+/**
+ * Reseller prices sent only to approved resellers by /api/reseller-prices.
+ * Keyed by product id, plus `${productId}::${variantId}` for variants that
+ * have their own price.
+ */
+export type ResellerPrices = Record<string, number>;
+
+export function resellerPriceFor(
+  prices: ResellerPrices | null,
+  productId: string,
+  variantId?: string,
+): number | undefined {
+  return prices?.[`${productId}::${variantId}`] ?? prices?.[productId];
+}
+
 export type AppliedPriceType = "retail" | "promo" | "wholesale" | "reseller";
 
 export interface PriceCalculation {
@@ -22,10 +42,7 @@ export const RESELLER_MIN_QTY = 6;
  *   ELSE                                              -> retail_price
  */
 export function calculatePrice(
-  product: Pick<
-    Product,
-    "retailPrice" | "promotionalPrice" | "resellerPrice" | "priceTiers"
-  >,
+  product: PricedProduct,
   quantity: number,
   isReseller = false,
 ): PriceCalculation {
@@ -78,11 +95,6 @@ export function calculatePrice(
   };
 }
 
-type PricedProduct = Pick<
-  Product,
-  "retailPrice" | "promotionalPrice" | "resellerPrice" | "priceTiers"
->;
-
 /**
  * Prices for one variant. A variant with its own price (`priceOverride`)
  * replaces the retail price and drops the promo price, but keeps the product's
@@ -127,7 +139,7 @@ export interface CartTotals {
 
 export function calculateCartTotals(
   items: CartItem[],
-  isReseller = false,
+  resellerPrices: ResellerPrices | null = null,
 ): CartTotals {
   let subtotal = 0;
   let itemCount = 0;
@@ -138,11 +150,15 @@ export function calculateCartTotals(
       {
         retailPrice: item.retailPrice,
         promotionalPrice: item.promotionalPrice,
-        resellerPrice: item.resellerPrice,
+        resellerPrice: resellerPriceFor(
+          resellerPrices,
+          item.productId,
+          item.variantId,
+        ),
         priceTiers: item.priceTiers ?? [],
       },
       item.quantity,
-      isReseller,
+      resellerPrices !== null,
     );
     subtotal += pricing.subtotal;
     itemCount += item.quantity;

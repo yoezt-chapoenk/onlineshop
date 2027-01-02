@@ -46,10 +46,10 @@ interface PaymentConfig {
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, isHydrated, clear } = useCart();
-  const { isReseller } = useSession();
+  const { resellerPrices } = useSession();
   const totals = useMemo(
-    () => calculateCartTotals(items, isReseller),
-    [items, isReseller],
+    () => calculateCartTotals(items, resellerPrices),
+    [items, resellerPrices],
   );
 
   // Address
