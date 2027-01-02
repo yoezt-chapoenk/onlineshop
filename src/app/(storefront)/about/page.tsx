@@ -31,7 +31,7 @@ const TEAM = [
 ];
 
 const HISTORY = [
-  { year: "2022", text: "Ahmad Fairozi dan Trinil Eka mulai berjualan di TikTok dan Shopee, tanpa stok barang dan dengan modal pemasaran Rp2 juta." },
+  { year: "2022", text: "Ahmad Fairozi mulai berjualan di TikTok dan Shopee, tanpa stok barang dan dengan modal pemasaran Rp2 juta." },
   { year: "2025", text: "Mulai melayani pembelian grosir." },
   { year: "Sekarang", text: "Memiliki dua gudang dan lebih dari 80 model kacamata." },
 ];
