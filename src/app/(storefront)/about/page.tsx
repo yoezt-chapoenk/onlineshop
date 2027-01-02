@@ -188,7 +188,7 @@ export default function AboutPage() {
               <p style={body}>
                 Reseller yang disetujui mendapat harga khusus mulai 6 pcs per produk dan warna. Pendaftaran ditinjau dalam 1–2 hari kerja.
               </p>
-              <Link href="/wholesale" className="btn btn-primary" style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 28, textDecoration: "none" }}>
+              <Link href="/wholesale#daftar-reseller" className="btn btn-primary" style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 28, textDecoration: "none" }}>
                 Jadi Reseller <ArrowRight aria-hidden="true" style={{ width: 14, height: 14 }} />
               </Link>
             </section>

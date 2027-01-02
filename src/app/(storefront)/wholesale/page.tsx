@@ -1,110 +1,170 @@
 import type { Metadata } from "next";
-import { ArrowRight, BadgeCheck, Tags, Truck, Users } from "lucide-react";
+import Link from "next/link";
 import PageHeader from "@/components/ui/PageHeader";
+import { getProductSummaries } from "@/lib/data";
+import { formatRupiah } from "@/lib/format";
+import { calculatePrice, RESELLER_MIN_QTY } from "@/lib/pricing";
 import ResellerForm from "./ResellerForm";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
-  title: "Jadi Reseller",
+  title: "Harga Grosir Kacamata",
   description:
-    "Daftarkan diri menjadi reseller resmi Juragan Grosir — nikmati harga khusus, prioritas stok, dan dukungan khusus.",
+    "Harga grosir kacamata mulai 6 pcs per model dan warna, lebih murah lagi mulai 12 pcs. Lihat contoh harga, cara memesan, dan pendaftaran reseller.",
   alternates: { canonical: "/wholesale" },
 };
 
-const PERKS = [
-  {
-    icon: Tags,
-    title: "Harga reseller eksklusif",
-    desc: "Dapatkan harga terendah kami di seluruh katalog setelah disetujui.",
-  },
-  {
-    icon: BadgeCheck,
-    title: "Prioritas produk baru",
-    desc: "Akses lebih awal ke koleksi baru sebelum dirilis ke publik.",
-  },
-  {
-    icon: Truck,
-    title: "Pengiriman ramah grosir",
-    desc: "Pengemasan optimal dan konsolidasi pengiriman untuk reseller.",
-  },
-  {
-    icon: Users,
-    title: "Jalur khusus reseller",
-    desc: "Jalur WhatsApp khusus untuk pertanyaan stok, restock, dan pesanan.",
-  },
+/** Produk contoh di tabel harga. Yang sudah tidak dijual dilewati. */
+const SAMPLE_SLUGS = [
+  "kacamata-hitam-oval-korea-unisex",
+  "kacamata-hitam-kotak-klasik-pria-wanita",
+  "kacamata-hitam-anak-bulat",
+  "kacamata-anti-radiasi-bulat-ringan-unisex",
+  "kacamata-photochromic-cat-eye-slim-2in1",
 ];
 
-export default function WholesalePage() {
+const QUANTITIES = [1, 6, 12];
+
+const STEPS = [
+  "Pilih model, warna, dan jumlah. Harga grosir terpasang otomatis.",
+  "Isi alamat dan pilih kurir: JNE, J&T, atau Central Cargo. Ongkos kirim dihitung dari tujuan dan berat.",
+  "Bayar lewat QRIS atau transfer bank, lalu kirim bukti pembayaran.",
+];
+
+const COMPARISON = [
+  { label: "Pendaftaran", wholesale: "Tidak perlu", reseller: "Perlu, ditinjau 1–2 hari kerja" },
+  {
+    label: "Minimal",
+    wholesale: "6 pcs per model dan warna",
+    reseller: `${RESELLER_MIN_QTY} pcs per model dan warna`,
+  },
+  { label: "Harga", wholesale: "Tercantum di halaman produk", reseller: "Harga khusus setelah disetujui" },
+];
+
+const heading: React.CSSProperties = {
+  fontFamily: "var(--font-display)",
+  fontSize: "clamp(26px, 3vw, 36px)",
+  fontWeight: 400,
+  color: "var(--text)",
+  marginBottom: 20,
+};
+
+const body: React.CSSProperties = { fontSize: 15, color: "var(--text-muted)", lineHeight: 1.8 };
+
+const tableBox: React.CSSProperties = {
+  border: "1px solid var(--border)",
+  background: "var(--surface)",
+  overflowX: "auto",
+};
+
+const table: React.CSSProperties = {
+  width: "100%",
+  borderCollapse: "collapse",
+  fontSize: "clamp(12px, 3.4vw, 14px)",
+  lineHeight: 1.5,
+  color: "var(--text)",
+};
+
+const cell: React.CSSProperties = { padding: "14px clamp(5px, 1.4vw, 16px)", textAlign: "left", verticalAlign: "top" };
+
+const priceCell: React.CSSProperties = { ...cell, textAlign: "right", whiteSpace: "nowrap" };
+
+const row: React.CSSProperties = { borderTop: "1px solid var(--border)" };
+
+export default async function WholesalePage() {
+  const products = await getProductSummaries();
+  const samples = SAMPLE_SLUGS.flatMap(
+    (slug) => products.find((p) => p.slug === slug) ?? [],
+  );
+
   return (
-    <div style={{ display: "flex", flexDirection: "column" }}>
+    <div style={{ background: "var(--bg)", minHeight: "100vh" }}>
       <PageHeader
-        eyebrow="Grosir & Reseller"
-        title="Kembangkan bisnis kacamata Anda bersama kami."
-        description="Harga grosir bertingkat berlaku mulai 6 pcs. Reseller yang disetujui mendapat harga terendah kami di seluruh katalog."
+        eyebrow="Wholesale"
+        title="Harga Grosir Kacamata"
+        description="Harga grosir berlaku mulai 6 pcs dan lebih murah lagi mulai 12 pcs, untuk model dan warna yang sama."
         breadcrumbs={[{ label: "Grosir" }]}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,460px)]" style={{ maxWidth: 1200, margin: "0 auto", padding: "64px 24px", gap: 48, width: "100%" }}>
-        <div>
-          <h2 style={{ fontSize: 24, fontWeight: 400, fontFamily: "var(--font-display)", color: "var(--text)" }}>Kenapa bermitra dengan kami</h2>
-          <ul style={{ marginTop: 24, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16, listStyle: "none", padding: 0 }}>
-            {PERKS.map(({ icon: Icon, title, desc }) => (
-              <li
-                key={title}
-                style={{ background: "var(--surface)", border: "1px solid var(--border)", padding: 24, display: "flex", alignItems: "flex-start", gap: 16 }}
-              >
-                <div style={{ width: 48, height: 48, borderRadius: 0, border: "1px solid var(--gold)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--gold)", flexShrink: 0 }}>
-                  <Icon style={{ width: 20, height: 20 }} />
-                </div>
-                <div>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text)" }}>{title}</div>
-                  <p style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 8, lineHeight: 1.5 }}>
-                    {desc}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
+      <div style={{ padding: "80px 8%" }}>
+        {samples.length > 0 && (
+          <section style={{ maxWidth: 860, marginBottom: 72 }}>
+            <h2 style={heading}>Contoh harga per pcs</h2>
+            <div style={tableBox}>
+              <table style={table}>
+                <thead style={{ background: "var(--bg2)", color: "var(--text-muted)" }}>
+                  <tr>
+                    <th scope="col" style={{ ...cell, fontWeight: 500 }}>Model</th>
+                    {QUANTITIES.map((qty) => (
+                      <th key={qty} scope="col" style={{ ...priceCell, fontWeight: 500 }}>{qty} pcs</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {samples.map((p) => (
+                    <tr key={p.id} style={row}>
+                      <th scope="row" style={{ ...cell, fontWeight: 400 }}>
+                        <Link href={`/shop/${p.slug}`} className="link-gold">{p.name}</Link>
+                      </th>
+                      {QUANTITIES.map((qty) => (
+                        <td key={qty} style={priceCell}>{formatRupiah(calculatePrice(p, qty).unitPrice)}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <Link href="/shop" className="btn btn-primary" style={{ display: "inline-flex", marginTop: 28, textDecoration: "none" }}>
+              Lihat semua model
+            </Link>
+          </section>
+        )}
 
-          <div style={{ marginTop: 40, background: "var(--surface)", border: "1px solid var(--border)", padding: 32 }}>
-            <h3 style={{ fontSize: 16, fontWeight: 600, color: "var(--text)" }}>Cara kerjanya</h3>
-            <ol style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 24, listStyle: "none", padding: 0 }}>
-              {[
-                {
-                  step: "01",
-                  title: "Kirim aplikasi",
-                  desc: "Ceritakan tentang bisnis dan kanal jualan Anda — hanya ±2 menit.",
-                },
-                {
-                  step: "02",
-                  title: "Kami review dalam 1–2 hari kerja",
-                  desc: "Tim kami akan memeriksa detail dan mungkin menghubungi untuk verifikasi singkat.",
-                },
-                {
-                  step: "03",
-                  title: "Disetujui & mulai memesan",
-                  desc: "Harga reseller otomatis berlaku mulai 6 pcs per produk dan warna dari akun Anda.",
-                },
-              ].map((s) => (
-                <li key={s.step} style={{ display: "flex", gap: 16 }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", color: "var(--gold)", marginTop: 2 }}>
-                    {s.step}
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text)" }}>{s.title}</div>
-                    <p style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 4, lineHeight: 1.5 }}>
-                      {s.desc}
-                    </p>
-                  </div>
-                </li>
+        <div className="grid grid-cols-1 lg:grid-cols-2" style={{ gap: 64, marginBottom: 72 }}>
+          <section>
+            <h2 style={heading}>Cara menghitungnya</h2>
+            <p style={body}>
+              Jumlah dihitung per model dan warna. Contoh: 6 pcs hitam mendapat harga grosir, sedangkan 3 hitam dan 3 cokelat belum.
+            </p>
+          </section>
+          <section>
+            <h2 style={heading}>Cara memesan</h2>
+            <ol style={{ ...body, margin: 0, paddingLeft: 20, listStyle: "decimal" }}>
+              {STEPS.map((step) => (
+                <li key={step} style={{ marginBottom: 8 }}>{step}</li>
               ))}
             </ol>
-            <div style={{ marginTop: 32, paddingTop: 24, borderTop: "1px solid var(--border)", fontSize: 13, color: "var(--text-muted)", display: "flex", alignItems: "center", gap: 8 }}>
-              Ada pertanyaan? <ArrowRight style={{ width: 14, height: 14, color: "var(--gold)" }} /> Hubungi tim kami via form atau WhatsApp.
-            </div>
-          </div>
+          </section>
         </div>
 
-        <ResellerForm />
+        <section style={{ maxWidth: 860, marginBottom: 72 }}>
+          <h2 style={heading}>Grosir atau reseller?</h2>
+          <div style={tableBox}>
+            <table style={table}>
+              <thead style={{ background: "var(--bg2)", color: "var(--text-muted)" }}>
+                <tr>
+                  <td style={cell} />
+                  <th scope="col" style={{ ...cell, fontWeight: 500 }}>Grosir</th>
+                  <th scope="col" style={{ ...cell, fontWeight: 500 }}>Reseller</th>
+                </tr>
+              </thead>
+              <tbody>
+                {COMPARISON.map((c) => (
+                  <tr key={c.label} style={row}>
+                    <th scope="row" style={{ ...cell, fontWeight: 600 }}>{c.label}</th>
+                    <td style={{ ...cell, color: "var(--text-muted)" }}>{c.wholesale}</td>
+                    <td style={{ ...cell, color: "var(--text-muted)" }}>{c.reseller}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="daftar-reseller" style={{ maxWidth: 640, scrollMarginTop: 100 }}>
+          <ResellerForm />
+        </section>
       </div>
     </div>
   );

@@ -11,6 +11,7 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 const LINKS = [
   { label: "Shop", href: "/shop" },
   { label: "Collections", href: "/collections" },
+  { label: "Wholesale", href: "/wholesale" },
   { label: "About", href: "/about" },
 ];
 
