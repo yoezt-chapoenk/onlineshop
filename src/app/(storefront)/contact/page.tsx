@@ -4,6 +4,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import ContactForm from "./ContactForm";
 import {
   STORE_ADDRESS,
+  STORE_HOURS,
   STORE_PHONE,
   whatsappLink,
 } from "@/lib/constants";
@@ -37,7 +38,7 @@ export default function ContactPage() {
                 <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text)" }}>Dukungan WhatsApp</div>
                 <p style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 4, lineHeight: 1.5 }}>
                   Cara tercepat menghubungi kami. Rata-rata balas 5 menit
-                  pada jam kerja (09.00–18.00 WIB).
+                  pada jam kerja ({STORE_HOURS}).
                 </p>
                 <a
                   href={whatsappLink("Halo Juragan Grosir, saya butuh bantuan tentang…")}
@@ -75,7 +76,7 @@ export default function ContactPage() {
                   {STORE_ADDRESS}
                 </p>
                 <p style={{ fontSize: 13, color: "var(--text-dim)", marginTop: 8 }}>
-                  Buka Sen–Sab, 09.00–18.00 WIB. Kunjungan dengan janji temu.
+                  Buka Sen–Sab, {STORE_HOURS}. Kunjungan dengan janji temu.
                 </p>
               </div>
             </li>

@@ -15,6 +15,7 @@ import { useCart } from "@/components/cart/CartProvider";
 import { useSession } from "@/components/auth/SessionProvider";
 import { FRAME_COLOR } from "@/lib/frame-colors";
 import { GlassesPlaceholder } from "@/components/ui/GlassesPlaceholder";
+import { SHOPEE_URL, TIKTOK_URL } from "@/lib/constants";
 
 interface Props {
   product: Product;
@@ -388,7 +389,7 @@ export default function ProductDetailClient({ product }: Props) {
 
           <div style={{ display: "flex", gap: 12, marginTop: 24 }}>
             <a
-              href="https://s.shopee.co.id/7Kzjj28ttD"
+              href={SHOPEE_URL}
               target="_blank"
               rel="noopener noreferrer"
               style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "12px", border: "1px solid var(--border)", color: "var(--text-muted)", textDecoration: "none", fontSize: 13, transition: "all 0.2s" }}
@@ -401,7 +402,7 @@ export default function ProductDetailClient({ product }: Props) {
               Shopee
             </a>
             <a
-              href="https://vt.tiktok.com/ZS9mP5Bjr8nTs-ruBVv/"
+              href={TIKTOK_URL}
               target="_blank"
               rel="noopener noreferrer"
               style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "12px", border: "1px solid var(--border)", color: "var(--text-muted)", textDecoration: "none", fontSize: 13, transition: "all 0.2s" }}
