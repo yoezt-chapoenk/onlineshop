@@ -5,9 +5,9 @@ import ShopClient from "./ShopClient";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Semua Kacamata Ecer dan Grosir",
+  title: "Semua Kacamata Grosir",
   description:
-    "Katalog kacamata hitam, anti radiasi, dan photochromic: cat eye, kotak, bulat, oval, dan frameless. Bisa beli satuan, lebih murah mulai 6 pcs.",
+    "Katalog kacamata hitam, anti radiasi, dan photochromic: cat eye, kotak, bulat, oval, dan frameless. Harga grosir mulai 6 pcs.",
   alternates: { canonical: "/shop" },
 };
 

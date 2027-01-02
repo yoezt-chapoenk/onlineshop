@@ -9,7 +9,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "Koleksi",
   description:
-    "Telusuri koleksi Juragan Grosir: kacamata hitam, anti radiasi, dan photochromic, dengan harga ecer dan grosir.",
+    "Telusuri koleksi Juragan Grosir: kacamata hitam, anti radiasi, dan photochromic, dengan harga grosir.",
   alternates: { canonical: "/collections" },
 };
 

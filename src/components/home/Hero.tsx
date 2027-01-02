@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { SITE_DESCRIPTION, SITE_TAGLINE } from "@/lib/constants";
 
 // Hero is a Server Component. All hover/animation state is driven by CSS
 // in globals.css (`.hero-*` classes), so the 100vh markup ships as zero
@@ -25,10 +26,10 @@ export default function Hero() {
       <div className="hero__content">
         <div className="hero__eyebrow">Juragan Grosir</div>
         <h1 className="hero__title">
-          Grosir kacamata
+          {SITE_TAGLINE}
         </h1>
         <p className="hero__lede">
-          Kacamata hitam, anti radiasi, dan photochromic. Makin banyak makin murah: harga grosir mulai 6 pcs.
+          {SITE_DESCRIPTION}
         </p>
         <div className="hero__ctas">
           <Link href="/shop" className="hero__cta hero__cta--primary">
