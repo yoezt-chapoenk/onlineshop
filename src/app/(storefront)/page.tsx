@@ -6,27 +6,18 @@ import ProductCard from "@/components/products/ProductCard";
 import Link from "next/link";
 import { getFeaturedSummaries } from "@/lib/data";
 import JsonLd from "@/components/seo/JsonLd";
-import { CANONICAL_URL, SITE_NAME, STORE_PHONE } from "@/lib/constants";
+import { organizationJsonLd } from "@/lib/organization";
 
 export const revalidate = 3600; // revalidate every hour
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
-
-const organizationJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "@id": `${CANONICAL_URL}/#organization`,
-  name: SITE_NAME,
-  url: `${CANONICAL_URL}/`,
-  telephone: STORE_PHONE,
-};
 
 export default async function HomePage() {
   const featured = await getFeaturedSummaries(4);
 
   return (
     <div style={{ minHeight: "100vh" }}>
-      <JsonLd data={organizationJsonLd} />
+      <JsonLd data={{ "@context": "https://schema.org", ...organizationJsonLd }} />
       <Hero />
       <CollectionsSection />
       

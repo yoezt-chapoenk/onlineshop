@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
-import { CANONICAL_URL, SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
+import { CANONICAL_URL, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
 
 // next/font self-hosts these via the build pipeline and emits `font-display:
 // swap` preload links, so the browser doesn't block first paint on a
@@ -29,8 +29,7 @@ export const metadata: Metadata = {
     default: `${SITE_TAGLINE} — ${SITE_NAME}`,
     template: `%s — ${SITE_NAME}`,
   },
-  description:
-    "Grosir kacamata hitam, anti radiasi, dan photochromic untuk pria, wanita, dan anak. Bisa beli satuan, harga turun otomatis mulai 6 pcs per warna.",
+  description: SITE_DESCRIPTION,
   // Tanpa title dan description di sini, tiap halaman memakai miliknya sendiri.
   openGraph: {
     images: ["/images/hero-kacamata.webp"],
